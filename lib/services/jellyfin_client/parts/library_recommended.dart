@@ -337,13 +337,38 @@ mixin _JellyfinLibraryRecommendedMethods on _JellyfinClientInternals {
     );
     throwIfHttpError(response);
     final movies = <int>{}, shows = <int>{};
+    final items = <String, ({String serverId, String itemId})>{};
     for (final item in _itemsArray(response.data)) {
       final ids = item['ProviderIds'];
       final tmdb = ids is Map ? int.tryParse('${ids['Tmdb'] ?? ''}') : null;
       if (tmdb == null) continue;
-      (item['Type'] == 'Movie' ? movies : shows).add(tmdb);
+      final isMovie = item['Type'] == 'Movie';
+      (isMovie ? movies : shows).add(tmdb);
+      final id = item['Id'];
+      if (id is String) {
+        items.putIfAbsent(
+          LibraryTmdbIndex.key(isMovie ? MediaKind.movie : MediaKind.show, tmdb),
+          () => (serverId: '$serverId', itemId: id),
+        );
+      }
     }
-    return LibraryTmdbIndex(movies: movies, shows: shows);
+    return LibraryTmdbIndex(movies: movies, shows: shows, items: items);
+  }
+
+  /// A few items by id, mapped like any browse row.
+  Future<List<MediaItem>> fetchItemsByIds(List<String> ids) async {
+    if (ids.isEmpty) return const [];
+    final response = await _http.get(
+      '/Items',
+      queryParameters: {
+        'userId': connection.userId,
+        'Ids': ids.join(','),
+        'Fields': _browseFields,
+        ...jellyfinImageQueryParameters,
+      },
+    );
+    throwIfHttpError(response);
+    return _mapItems(_itemsArray(response.data));
   }
 
   /// Library icons live in their own `DisplayPreferences` row, one

@@ -1,15 +1,22 @@
 import 'dart:async';
 
+import 'media_item.dart';
 import 'media_kind.dart';
 
 /// The TMDB ids of the movies and shows a media server already has, so
 /// outside catalog rows (HolyArrs) can mark titles as available without a
 /// per-title lookup.
 class LibraryTmdbIndex {
-  const LibraryTmdbIndex({this.movies = const {}, this.shows = const {}});
+  const LibraryTmdbIndex({this.movies = const {}, this.shows = const {}, this.items = const {}});
 
   final Set<int> movies;
   final Set<int> shows;
+
+  /// Where each title lives, by [key]: the server and its item id, so a
+  /// TMDB list can show the library's own card for titles already here.
+  final Map<String, ({String serverId, String itemId})> items;
+
+  static String key(MediaKind kind, int tmdbId) => '${kind.id}:$tmdbId';
 
   bool has(MediaKind kind, int tmdbId) => switch (kind) {
     MediaKind.movie => movies.contains(tmdbId),
@@ -17,13 +24,19 @@ class LibraryTmdbIndex {
     _ => false,
   };
 
-  LibraryTmdbIndex merge(LibraryTmdbIndex other) =>
-      LibraryTmdbIndex(movies: {...movies, ...other.movies}, shows: {...shows, ...other.shows});
+  LibraryTmdbIndex merge(LibraryTmdbIndex other) => LibraryTmdbIndex(
+    movies: {...movies, ...other.movies},
+    shows: {...shows, ...other.shows},
+    items: {...other.items, ...items},
+  );
 }
 
-/// A media server client that can list its library's TMDB ids in one call.
+/// A media server client that can list its library's TMDB ids in one call,
+/// and fetch a handful of its items by id.
 abstract interface class LibraryTmdbIndexClient {
   Future<LibraryTmdbIndex> fetchLibraryTmdbIndex();
+
+  Future<List<MediaItem>> fetchItemsByIds(List<String> ids);
 }
 
 typedef LibraryTmdbIndexLoader = Future<LibraryTmdbIndex?> Function();

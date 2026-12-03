@@ -453,6 +453,7 @@ class JellyfinMappers {
     birthDate: MediaPersonDetails.parseDate(item['PremiereDate']),
     deathDate: MediaPersonDetails.parseDate(item['EndDate']),
     birthPlace: firstNonBlank([_firstString(item['ProductionLocations'])]),
+    tmdbId: item['ProviderIds'] is Map ? int.tryParse('${(item['ProviderIds'] as Map)['Tmdb'] ?? ''}') : null,
   );
 
   static String? _firstString(Object? list) {

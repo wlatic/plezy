@@ -157,6 +157,34 @@ class SeerrClient {
     return _parseMediaPage(data, tv ? 'tv' : 'movie');
   }
 
+  /// A person's acting credits from TMDB, films and shows, most popular
+  /// first. Talk shows, news, appearances as themselves and guest spots
+  /// (under three episodes) are left out: a filmography, not every interview.
+  Future<List<SeerrMedia>> getPersonCredits(int personTmdbId) async {
+    final data = await _request('GET', '/person/$personTmdbId/combined_credits', query: {'language': _language});
+    final cast = data is Map ? data['cast'] : null;
+    if (cast is! List) return const [];
+    final selfRole = RegExp(r'\b(self|himself|herself|themselves|host|guest)\b', caseSensitive: false);
+    const skippedGenres = {10763, 10767}; // News, Talk
+    final seen = <String>{};
+    final credits = <SeerrMedia>[];
+    for (final raw in cast) {
+      if (raw is! Map<String, dynamic>) continue;
+      final mediaType = raw['mediaType'] as String?;
+      if (mediaType != 'movie' && mediaType != 'tv') continue;
+      if (selfRole.hasMatch('${raw['character'] ?? ''}')) continue;
+      // One- or two-episode guest spots are not what someone is known for.
+      final episodes = raw['episodeCount'];
+      if (mediaType == 'tv' && episodes is int && episodes < 3) continue;
+      final genres = raw['genreIds'];
+      if (genres is List && genres.any(skippedGenres.contains)) continue;
+      if (raw['posterPath'] == null || !seen.add('$mediaType:${raw['id']}')) continue;
+      credits.add(SeerrMedia.fromJson(raw));
+    }
+    credits.sort((a, b) => (b.popularity ?? 0).compareTo(a.popularity ?? 0));
+    return credits;
+  }
+
   /// Highest-rated titles with enough votes to mean it (TMDB's own Top Rated
   /// list is close to IMDb's Top 250).
   Future<SeerrPage<SeerrMedia>> getTopRated({required bool tv, int page = 1}) async {

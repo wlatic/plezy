@@ -142,7 +142,16 @@ extension _VideoPlayerPlaybackPromptMethods on VideoPlayerScreenState {
     } else if (navigationAction == CompletionNavigationAction.exit && !_episode.completionLatch.triggered) {
       _logVideoCompleted('action=exit');
       _episode.completionLatch.latch();
-      unawaited(_handleBackButton());
+      // A film, or a show with nothing after this episode: leave the player
+      // as before, then offer what to watch next (not in a Watch Together
+      // room, where the room decides).
+      final finished = _currentMetadata;
+      final navigator = Navigator.of(context);
+      final whatsNext = WhatsNextScreen.appliesTo(finished) && _followedRoom() == null;
+      await _handleBackButton();
+      if (whatsNext && navigator.mounted) {
+        unawaited(navigator.push(MaterialPageRoute<void>(builder: (_) => WhatsNextScreen(finished: finished))));
+      }
     } else {
       _logVideoCompleted('action=${navigationAction.name} latched');
     }

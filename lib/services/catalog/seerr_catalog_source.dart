@@ -58,6 +58,15 @@ class SeerrCatalogSource implements CatalogSource {
 
   /// Seerr pages are a fixed 20 items; [limit] cannot be honored, so callers
   /// get pages of 20 with [CatalogPage.hasMore] from `totalPages`.
+  /// A person's films and shows from TMDB (see
+  /// [SeerrClient.getPersonCredits]), with Seerr's availability badges.
+  Future<List<CatalogItem>> fetchPersonCredits(int personTmdbId) async {
+    final origin = _tmdbImageOrigin();
+    final credits = await client.getPersonCredits(personTmdbId);
+    final imageOrigin = await origin;
+    return [for (final media in credits) _toCatalogItem(media, imageOrigin)];
+  }
+
   /// The highest-rated titles of [kind], two pages (40) at a time.
   Future<CatalogPage> fetchTopRated(MediaKind kind) async {
     final tv = kind == MediaKind.show;

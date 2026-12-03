@@ -9,6 +9,9 @@ import '../media/media_backend.dart';
 import '../media/media_item.dart';
 import '../media/media_kind.dart';
 import '../media/media_person.dart';
+import '../media/library_tmdb_index.dart';
+import '../providers/catalog_sources_provider.dart';
+import 'package:provider/provider.dart';
 import '../media/media_server_client.dart';
 import '../mixins/paginated_item_loader.dart';
 import '../mixins/standard_paginated_view.dart';
@@ -114,11 +117,16 @@ class _ActorMediaScreenState extends BaseMediaListDetailScreen<ActorMediaScreen>
 
   /// Best-effort: the filmography is the page. A server that cannot describe
   /// the person, or a failed lookup, leaves the header as name and photo.
-  Future<void> _loadDetails() async {
+  /// Shared by the header and the filmography, which needs the TMDB id.
+  late final Future<MediaPersonDetails> _detailsFuture = () async {
     final client = _mediaClientOrNull;
-    if (client == null) return;
+    if (client == null) return MediaPersonDetails.empty;
+    return client.fetchPersonDetails(widget.personId, abort: _detailsAbort);
+  }();
+
+  Future<void> _loadDetails() async {
     try {
-      final details = await client.fetchPersonDetails(widget.personId, abort: _detailsAbort);
+      final details = await _detailsFuture;
       if (!mounted || details.isEmpty) return;
       setState(() => _details = details);
     } catch (error, stackTrace) {
@@ -154,9 +162,43 @@ class _ActorMediaScreenState extends BaseMediaListDetailScreen<ActorMediaScreen>
 
   void _focusBiography() => _biographyFocusNode.requestFocus();
 
+  /// What the library has first, then the rest of the person's films and
+  /// shows from TMDB (through Seerr), which open with a Request button. The
+  /// rest is added only when the library's titles fit on the first page, so
+  /// the grid's total never changes under a later page.
   @override
-  Future<LibraryPage<MediaItem>> fetchPage(int start, int size, AbortController? abort) {
-    return _mediaClient.fetchPersonMediaPage(widget.personId, start: start, size: size, abort: abort);
+  Future<LibraryPage<MediaItem>> fetchPage(int start, int size, AbortController? abort) async {
+    final owned = await _mediaClient.fetchPersonMediaPage(widget.personId, start: start, size: size, abort: abort);
+    if (start != 0 || owned.items.length < owned.totalCount) return owned;
+    final more = await _creditsNotInLibrary();
+    if (more.isEmpty) return owned;
+    return LibraryPage(items: [...owned.items, ...more], totalCount: owned.totalCount + more.length, offset: 0);
+  }
+
+  Future<List<MediaItem>> _creditsNotInLibrary() async {
+    final sources = context.read<CatalogSourcesProvider?>();
+    final seerr = sources?.seerrSource;
+    if (seerr == null) return const [];
+    try {
+      final tmdbId = (await _detailsFuture).tmdbId;
+      if (tmdbId == null) return const [];
+      final (credits, owned) = await (seerr.fetchPersonCredits(tmdbId), _libraryIndex(sources)).wait;
+      return [
+        for (final item in credits)
+          if (!(owned?.has(item.kind, item.ids.tmdb ?? -1) ?? false)) item.toMediaItem(),
+      ];
+    } catch (error, stackTrace) {
+      appLogger.w('Full filmography unavailable for ${widget.actorName}', error: error, stackTrace: stackTrace);
+      return const [];
+    }
+  }
+
+  static Future<LibraryTmdbIndex?> _libraryIndex(CatalogSourcesProvider? sources) async {
+    try {
+      return await sources?.libraryTmdbIndex?.get();
+    } catch (_) {
+      return null;
+    }
   }
 
   @override

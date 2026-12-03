@@ -62,6 +62,7 @@ import '../services/watch_actions.dart';
 import '../widgets/settings_builder.dart';
 import '../utils/layout_constants.dart';
 import '../providers/catalog_sources_provider.dart';
+import '../services/more_like_this.dart';
 import '../providers/download_provider.dart';
 import '../providers/multi_server_provider.dart';
 import '../providers/offline_watch_provider.dart';
@@ -2348,12 +2349,47 @@ class _MediaDetailScreenState extends State<MediaDetailScreen>
         final serverId = _metadata.serverId;
         return serverId == null ? null : context.tryGetMediaClientForServer(ServerId(serverId));
       },
-      fetch: (client) => client.fetchRelatedHubs(_metadata.id),
+      fetch: (client) async {
+        final (local, tmdb) = await (
+          client.fetchRelatedHubs(_metadata.id).catchError((Object _) => <MediaHub>[]),
+          _tmdbMoreLikeThis(client),
+        ).wait;
+        if (tmdb == null) return local;
+        // TMDB's list replaces the server's own similar row; other related
+        // rows (collections, "more from") stay.
+        return [tmdb, ...local.where((hub) => !(hub.identifier?.endsWith('.similar') ?? false))];
+      },
       apply: (relatedHubs) {
         _relatedHubs = relatedHubs;
         _relatedHubKeys = List.generate(relatedHubs.length, (_) => GlobalKey<HubSectionState>());
       },
       markLoaded: () => _hasLoadedRelatedHubs = true,
+    );
+  }
+
+  /// More Like This from TMDB (see [MoreLikeThis]); null keeps the
+  /// server's own row.
+  Future<MediaHub?> _tmdbMoreLikeThis(MediaServerClient client) async {
+    final metadata = _metadata;
+    final items = await MoreLikeThis.load(
+      sources: context.read<CatalogSourcesProvider?>(),
+      client: client,
+      itemId: metadata.id,
+      kind: metadata.kind,
+      title: metadata.title ?? '',
+      serverId: metadata.serverId,
+    );
+    if (items == null) return null;
+    return MediaHub(
+      id: 'item.${metadata.id}.similar',
+      identifier: 'item.${metadata.id}.similar',
+      title: t.discover.moreLikeThis,
+      type: 'mixed',
+      items: items,
+      size: items.length,
+      more: false,
+      serverId: metadata.serverId,
+      serverName: metadata.serverName,
     );
   }
 

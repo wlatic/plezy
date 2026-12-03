@@ -55,7 +55,11 @@ class MediaPersonDetails {
   final DateTime? deathDate;
   final String? birthPlace;
 
-  const MediaPersonDetails({this.biography, this.birthDate, this.deathDate, this.birthPlace});
+  /// The person's TMDB id, when the server knows it: the key to their full
+  /// filmography beyond the library.
+  final int? tmdbId;
+
+  const MediaPersonDetails({this.biography, this.birthDate, this.deathDate, this.birthPlace, this.tmdbId});
 
   static const empty = MediaPersonDetails();
 
