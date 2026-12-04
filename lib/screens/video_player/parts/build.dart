@@ -353,21 +353,8 @@ extension _VideoPlayerBuildMethods on VideoPlayerScreenState {
                         ),
                       ),
                     );
-                    // The end-credits card shrinks the picture to the top
-                    // right; the same tree either way, so the native video
-                    // surface follows the box instead of being rebuilt.
-                    final shrink = _endCard.expanded;
-                    return Align(
-                      alignment: Alignment.topRight,
-                      child: Padding(
-                        padding: EdgeInsets.all(shrink ? 32 : 0),
-                        child: SizedBox(
-                          width: shrink ? constraints.maxWidth * endCardVideoScale : constraints.maxWidth,
-                          height: shrink ? constraints.maxHeight * endCardVideoScale : constraints.maxHeight,
-                          child: video,
-                        ),
-                      ),
-                    );
+                    // The end-credits card sits over the full-size picture.
+                    return video;
                   },
                 ),
               ),

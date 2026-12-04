@@ -12,8 +12,8 @@ import '../../../widgets/optimized_media_image.dart';
 import '../../../services/settings_service.dart';
 import '../../whats_next_screen.dart';
 
-/// Fraction of the screen the picture keeps while the end card is up.
-const double endCardVideoScale = 0.42;
+/// Height of the details area above the row, as a share of the screen.
+const double endCardDetailsScale = 0.42;
 
 /// The most suggestions the end card can show (one focus node each).
 const int endCardSuggestionCount = 8;
@@ -193,127 +193,145 @@ class _VideoPlayerEndCardOverlayState extends State<VideoPlayerEndCardOverlay> {
       );
     }
 
+    // The credits keep playing full size behind; a dark wash from the left
+    // and bottom keeps the suggestions readable over them.
     return Positioned.fill(
-      child: ListenableBuilder(
-        listenable: Listenable.merge(widget.tileFocus.take(items.length).toList()),
-        builder: (context, _) {
-          final focused = [for (var i = 0; i < items.length; i++) widget.tileFocus[i].hasFocus].indexOf(true);
-          final shown = focused >= 0 ? items[focused] : selected;
-          return Padding(
-            padding: const EdgeInsets.fromLTRB(48, 32, 48, 32),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                // Details of the selected suggestion, beside the picture.
-                SizedBox(
-                  width: size.width * (1 - endCardVideoScale) - 128,
-                  // Level with the bottom of the shrunken picture.
-                  height: size.height * endCardVideoScale - 40,
-                  child: shown == null
-                      ? Text(
-                          t.jellyfinPlus.nothingToSuggest,
-                          style: theme.textTheme.titleMedium?.copyWith(color: textColor),
-                        )
-                      : Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          mainAxisAlignment: MainAxisAlignment.end,
-                          children: [
-                            Text(
-                              shown.isCatalogItem ? t.jellyfinPlus.notInLibraryDetail : t.jellyfinPlus.inLibraryDetail,
-                              style: theme.textTheme.labelLarge?.copyWith(color: muted),
-                            ),
-                            const SizedBox(height: 6),
-                            Text(
-                              shown.title ?? '',
-                              maxLines: 2,
-                              overflow: TextOverflow.ellipsis,
-                              style: theme.textTheme.headlineMedium?.copyWith(color: textColor),
-                            ),
-                            if (shown.year != null)
-                              Text('${shown.year}', style: theme.textTheme.bodyMedium?.copyWith(color: muted)),
-                            if (shown.summary case final String summary when summary.isNotEmpty) ...[
-                              const SizedBox(height: 8),
-                              Text(
-                                summary,
-                                maxLines: 3,
-                                overflow: TextOverflow.ellipsis,
-                                style: theme.textTheme.bodyMedium?.copyWith(color: muted),
-                              ),
-                            ],
-                          ],
-                        ),
-                ),
-                const Spacer(),
-                Row(
-                  children: [
-                    for (final (label, icon, group) in [
-                      (t.jellyfinPlus.watchNowGroup, Symbols.play_circle_rounded, items.where((i) => !i.isCatalogItem)),
-                      (t.jellyfinPlus.downloadGroup, Symbols.download_rounded, items.where((i) => i.isCatalogItem)),
-                    ])
-                      if (group.isNotEmpty)
-                        SizedBox(
-                          width: group.length * (tileWidth + 12) + 24,
-                          child: Row(
+      child: DecoratedBox(
+        decoration: const BoxDecoration(
+          gradient: LinearGradient(
+            begin: Alignment.bottomLeft,
+            end: Alignment.topRight,
+            colors: [Color(0xF2000000), Color(0xCC000000), Color(0x33000000)],
+            stops: [0.0, 0.55, 1.0],
+          ),
+        ),
+        child: ListenableBuilder(
+          listenable: Listenable.merge(widget.tileFocus.take(items.length).toList()),
+          builder: (context, _) {
+            final focused = [for (var i = 0; i < items.length; i++) widget.tileFocus[i].hasFocus].indexOf(true);
+            final shown = focused >= 0 ? items[focused] : selected;
+            return Padding(
+              padding: const EdgeInsets.fromLTRB(48, 32, 48, 32),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  // Details of the selected suggestion, beside the picture.
+                  SizedBox(
+                    width: size.width * 0.55,
+                    // Level with the bottom of the shrunken picture.
+                    height: size.height * endCardDetailsScale - 40,
+                    child: shown == null
+                        ? Text(
+                            t.jellyfinPlus.nothingToSuggest,
+                            style: theme.textTheme.titleMedium?.copyWith(color: textColor),
+                          )
+                        : Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            mainAxisAlignment: MainAxisAlignment.end,
                             children: [
-                              AppIcon(icon, fill: 1, size: 18, color: muted),
-                              const SizedBox(width: 6),
-                              Flexible(
-                                child: Text(
-                                  label,
-                                  overflow: TextOverflow.ellipsis,
-                                  style: theme.textTheme.labelLarge?.copyWith(color: muted),
-                                ),
+                              Text(
+                                shown.isCatalogItem
+                                    ? t.jellyfinPlus.notInLibraryDetail
+                                    : t.jellyfinPlus.inLibraryDetail,
+                                style: theme.textTheme.labelLarge?.copyWith(color: muted),
                               ),
+                              const SizedBox(height: 6),
+                              Text(
+                                shown.title ?? '',
+                                maxLines: 2,
+                                overflow: TextOverflow.ellipsis,
+                                style: theme.textTheme.headlineMedium?.copyWith(color: textColor),
+                              ),
+                              if (shown.year != null)
+                                Text('${shown.year}', style: theme.textTheme.bodyMedium?.copyWith(color: muted)),
+                              if (shown.summary case final String summary when summary.isNotEmpty) ...[
+                                const SizedBox(height: 8),
+                                Text(
+                                  summary,
+                                  maxLines: 3,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: theme.textTheme.bodyMedium?.copyWith(color: muted),
+                                ),
+                              ],
                             ],
                           ),
+                  ),
+                  const Spacer(),
+                  Row(
+                    children: [
+                      for (final (label, icon, group) in [
+                        (
+                          t.jellyfinPlus.watchNowGroup,
+                          Symbols.play_circle_rounded,
+                          items.where((i) => !i.isCatalogItem),
                         ),
-                  ],
-                ),
-                const SizedBox(height: 8),
-                Row(
-                  children: [
-                    for (var i = 0; i < items.length; i++) ...[
-                      // A wider gap where the Watch now titles end and the
-                      // Download ones begin.
-                      if (i > 0) SizedBox(width: items[i].isCatalogItem != items[i - 1].isCatalogItem ? 36 : 12),
-                      tile(i),
+                        (t.jellyfinPlus.downloadGroup, Symbols.download_rounded, items.where((i) => i.isCatalogItem)),
+                      ])
+                        if (group.isNotEmpty)
+                          SizedBox(
+                            width: group.length * (tileWidth + 12) + 24,
+                            child: Row(
+                              children: [
+                                AppIcon(icon, fill: 1, size: 18, color: muted),
+                                const SizedBox(width: 6),
+                                Flexible(
+                                  child: Text(
+                                    label,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: theme.textTheme.labelLarge?.copyWith(color: muted),
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
                     ],
-                  ],
-                ),
-                const SizedBox(height: 16),
-                Row(
-                  children: [
-                    FocusableButton(
-                      focusNode: widget.creditsFocus,
-                      useBackgroundFocus: true,
-                      onPressed: widget.onWatchCredits,
-                      onNavigateUp: focusTiles,
-                      onNavigateRight: widget.moreFocus.requestFocus,
-                      child: OutlinedButton(
+                  ),
+                  const SizedBox(height: 8),
+                  Row(
+                    children: [
+                      for (var i = 0; i < items.length; i++) ...[
+                        // A wider gap where the Watch now titles end and the
+                        // Download ones begin.
+                        if (i > 0) SizedBox(width: items[i].isCatalogItem != items[i - 1].isCatalogItem ? 36 : 12),
+                        tile(i),
+                      ],
+                    ],
+                  ),
+                  const SizedBox(height: 16),
+                  Row(
+                    children: [
+                      FocusableButton(
+                        focusNode: widget.creditsFocus,
+                        useBackgroundFocus: true,
                         onPressed: widget.onWatchCredits,
-                        style: OutlinedButton.styleFrom(foregroundColor: textColor),
-                        child: Text(t.jellyfinPlus.watchCredits),
+                        onNavigateUp: focusTiles,
+                        onNavigateRight: widget.moreFocus.requestFocus,
+                        child: OutlinedButton(
+                          onPressed: widget.onWatchCredits,
+                          style: OutlinedButton.styleFrom(foregroundColor: textColor),
+                          child: Text(t.jellyfinPlus.watchCredits),
+                        ),
                       ),
-                    ),
-                    const SizedBox(width: 12),
-                    FocusableButton(
-                      focusNode: widget.moreFocus,
-                      useBackgroundFocus: true,
-                      onPressed: widget.onMore,
-                      onNavigateUp: focusTiles,
-                      onNavigateLeft: widget.creditsFocus.requestFocus,
-                      child: OutlinedButton(
+                      const SizedBox(width: 12),
+                      FocusableButton(
+                        focusNode: widget.moreFocus,
+                        useBackgroundFocus: true,
                         onPressed: widget.onMore,
-                        style: OutlinedButton.styleFrom(foregroundColor: textColor),
-                        child: Text(t.jellyfinPlus.moreSuggestions),
+                        onNavigateUp: focusTiles,
+                        onNavigateLeft: widget.creditsFocus.requestFocus,
+                        child: OutlinedButton(
+                          onPressed: widget.onMore,
+                          style: OutlinedButton.styleFrom(foregroundColor: textColor),
+                          child: Text(t.jellyfinPlus.moreSuggestions),
+                        ),
                       ),
-                    ),
-                  ],
-                ),
-              ],
-            ),
-          );
-        },
+                    ],
+                  ),
+                ],
+              ),
+            );
+          },
+        ),
       ),
     );
   }
