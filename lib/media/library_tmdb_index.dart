@@ -37,6 +37,9 @@ abstract interface class LibraryTmdbIndexClient {
   Future<LibraryTmdbIndex> fetchLibraryTmdbIndex();
 
   Future<List<MediaItem>> fetchItemsByIds(List<String> ids);
+
+  /// The signed-in user's id on this server.
+  String get libraryUserId;
 }
 
 typedef LibraryTmdbIndexLoader = Future<LibraryTmdbIndex?> Function();

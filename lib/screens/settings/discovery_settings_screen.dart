@@ -56,6 +56,18 @@ class DiscoverySettingsScreen extends StatelessWidget {
           subtitle: s.requestableUpcomingDescription,
         ),
         SettingSwitchTile(
+          pref: SettingsService.newEpisodeBadges,
+          icon: Symbols.new_releases_rounded,
+          title: s.newEpisodeBadges,
+          subtitle: s.newEpisodeBadgesDescription,
+        ),
+        SettingSwitchTile(
+          pref: SettingsService.justArrivedRow,
+          icon: Symbols.inventory_2_rounded,
+          title: s.justArrivedRow,
+          subtitle: s.justArrivedRowDescription,
+        ),
+        SettingSwitchTile(
           pref: SettingsService.waitingRequestBadge,
           icon: Symbols.hourglass_top_rounded,
           title: s.waitingBadge,

@@ -11,6 +11,7 @@ import '../focus/key_event_utils.dart';
 import '../media/ids.dart';
 import '../media/library_tmdb_index.dart';
 import '../services/upcoming_movies_row.dart';
+import '../services/just_arrived_row.dart';
 import '../media/media_server_client.dart';
 import '../profiles/active_profile_provider.dart';
 import '../profiles/plex_home_service.dart';
@@ -24,6 +25,7 @@ import '../providers/hidden_libraries_provider.dart';
 import '../providers/libraries_provider.dart';
 import '../providers/multi_server_provider.dart';
 import '../providers/library_icons_provider.dart';
+import '../providers/new_episodes_provider.dart';
 import '../providers/playback_state_provider.dart';
 import '../providers/seerr_account_provider.dart';
 import '../providers/trackers_provider.dart';
@@ -273,6 +275,7 @@ class _ProfileSessionScreenState extends State<ProfileSessionScreen> {
                   final provider = previous ?? _createCatalogSourcesProvider(context);
                   provider.update(trackers, seerr, holyarrs);
                   UpcomingMoviesRow.seerrSource = () => provider.seerrSource;
+                  JustArrivedRow.seerrSource = () => provider.seerrSource;
                   unawaited(provider.onProfileBindingStateChanged(activeProfile.isBinding));
                   return provider;
                 },
@@ -287,6 +290,7 @@ class _ProfileSessionScreenState extends State<ProfileSessionScreen> {
                 lazy: true,
               ),
               ChangeNotifierProvider(create: (context) => LibraryIconsProvider(context.read<MultiServerProvider>())),
+              ChangeNotifierProvider(create: (context) => NewEpisodesProvider(context.read<MultiServerProvider>())),
               ChangeNotifierProvider(
                 create: (context) =>
                     HiddenLibrariesProvider(storageService: context.read<StorageService>(), profileId: activeId),

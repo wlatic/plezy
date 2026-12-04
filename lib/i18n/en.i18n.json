@@ -2672,6 +2672,13 @@
       "newSeasonsOnlyDescription": "Seasons and episodes that air from now on",
       "cancel": "Cancel",
       "request": "Request"
-    }
+    },
+    "newEpisodeBadges": "New episode and New season labels",
+    "newEpisodeBadgesDescription": "On shows you watch, when episodes after the last one you saw arrive",
+    "justArrivedRow": "Just arrived for you",
+    "justArrivedRowDescription": "A Home row of titles you requested that are now ready to play",
+    "newEpisode": "New episode",
+    "newEpisodes": "${n} new episodes",
+    "newSeason": "New season"
   }
 }

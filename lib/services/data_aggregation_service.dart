@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'upcoming_movies_row.dart';
+import 'just_arrived_row.dart';
 import '../media/ids.dart';
 
 import '../media/media_hub.dart';
@@ -683,7 +684,7 @@ class DataAggregationService {
               : null;
           if (serverRows != null && serverRows.isNotEmpty) {
             legSucceededServerIds.add(serverId);
-            hubs = await UpcomingMoviesRow.enrichAll(serverRows);
+            hubs = await JustArrivedRow.prepend(await UpcomingMoviesRow.enrichAll(serverRows), client);
           } else {
             final libraryHubs = await _fetchLibraryHubsForClient(
               client,

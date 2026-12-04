@@ -6364,6 +6364,27 @@ class Translations$jellyfinPlus$en {
 
 	late final Translations$jellyfinPlus$rows$en rows = Translations$jellyfinPlus$rows$en.internal(_root);
 	late final Translations$jellyfinPlus$holyarrs$en holyarrs = Translations$jellyfinPlus$holyarrs$en.internal(_root);
+
+	/// en: 'New episode and New season labels'
+	String get newEpisodeBadges => 'New episode and New season labels';
+
+	/// en: 'On shows you watch, when episodes after the last one you saw arrive'
+	String get newEpisodeBadgesDescription => 'On shows you watch, when episodes after the last one you saw arrive';
+
+	/// en: 'Just arrived for you'
+	String get justArrivedRow => 'Just arrived for you';
+
+	/// en: 'A Home row of titles you requested that are now ready to play'
+	String get justArrivedRowDescription => 'A Home row of titles you requested that are now ready to play';
+
+	/// en: 'New episode'
+	String get newEpisode => 'New episode';
+
+	/// en: '${n} new episodes'
+	String newEpisodes({required Object n}) => '${n} new episodes';
+
+	/// en: 'New season'
+	String get newSeason => 'New season';
 }
 
 // Path: appIcon.names
@@ -10883,6 +10904,13 @@ extension on Translations {
 			'jellyfinPlus.holyarrs.newSeasonsOnlyDescription' => 'Seasons and episodes that air from now on',
 			'jellyfinPlus.holyarrs.cancel' => 'Cancel',
 			'jellyfinPlus.holyarrs.request' => 'Request',
+			'jellyfinPlus.newEpisodeBadges' => 'New episode and New season labels',
+			'jellyfinPlus.newEpisodeBadgesDescription' => 'On shows you watch, when episodes after the last one you saw arrive',
+			'jellyfinPlus.justArrivedRow' => 'Just arrived for you',
+			'jellyfinPlus.justArrivedRowDescription' => 'A Home row of titles you requested that are now ready to play',
+			'jellyfinPlus.newEpisode' => 'New episode',
+			'jellyfinPlus.newEpisodes' => ({required Object n}) => '${n} new episodes',
+			'jellyfinPlus.newSeason' => 'New season',
 			_ => null,
 		};
 	}

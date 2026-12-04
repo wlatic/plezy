@@ -157,6 +157,29 @@ class SeerrClient {
     return _parseMediaPage(data, tv ? 'tv' : 'movie');
   }
 
+  /// Requests that are now in the media server (fully or partly), newest
+  /// first: the Jellyfin item, when it arrived and who asked for it.
+  Future<List<({String jellyfinItemId, DateTime addedAt, String? requestedByJellyfinUser})>> getArrivedRequests({
+    int take = 40,
+  }) async {
+    final data = await _request('GET', '/request', query: {'take': take, 'filter': 'available', 'sort': 'modified'});
+    final results = data is Map ? data['results'] : null;
+    if (results is! List) return const [];
+    return [
+      for (final request in results)
+        if (request is Map)
+          if (request['media'] case final Map media)
+            if (media['jellyfinMediaId'] is String && (media['status'] == 4 || media['status'] == 5))
+              (
+                jellyfinItemId: media['jellyfinMediaId'] as String,
+                addedAt:
+                    DateTime.tryParse('${media['mediaAddedAt'] ?? media['updatedAt'] ?? ''}') ??
+                    DateTime.fromMillisecondsSinceEpoch(0),
+                requestedByJellyfinUser: (request['requestedBy'] as Map?)?['jellyfinUserId'] as String?,
+              ),
+    ];
+  }
+
   /// A person's acting credits from TMDB, films and shows, most popular
   /// first. Talk shows, news, appearances as themselves and guest spots
   /// (under three episodes) are left out: a filmography, not every interview.

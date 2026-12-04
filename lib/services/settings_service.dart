@@ -821,6 +821,12 @@ class SettingsService extends BaseSharedPreferencesService {
   /// The home Upcoming Movies row adds requestable upcoming films via Seerr.
   static const requestableUpcoming = BoolPref('requestable_upcoming', defaultValue: true);
 
+  /// New episode / New season strip on posters of shows the user watches.
+  static const newEpisodeBadges = BoolPref('new_episode_badges', defaultValue: true);
+
+  /// Home row of requested titles that have just become available.
+  static const justArrivedRow = BoolPref('just_arrived_row', defaultValue: true);
+
   /// Request badges read "Waiting" instead of Seerr's own wording.
   static const waitingRequestBadge = BoolPref('waiting_request_badge');
 
@@ -1552,6 +1558,8 @@ class SettingsService extends BaseSharedPreferencesService {
     whatsNextIncludeDownloads,
     requestableUpcoming,
     waitingRequestBadge,
+    newEpisodeBadges,
+    justArrivedRow,
     playNextCountdown,
     shuffleStartsFromBeginning,
     gestureBrightnessSwipe,

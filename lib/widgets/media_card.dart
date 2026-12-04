@@ -1,4 +1,6 @@
 import 'dart:async';
+import '../media/new_episodes_client.dart';
+import '../providers/new_episodes_provider.dart';
 import 'dart:ui';
 import '../media/ids.dart';
 
@@ -648,6 +650,8 @@ class MediaCardState extends State<MediaCard> with ContextMenuTapMixin<MediaCard
     final overlays = <Widget>[
       if (item is MediaItem && _showsWatchedIndicator(item)) WatchedIndicator(item: item),
       if (badgeLabels.isNotEmpty) _CatalogBadges(labels: badgeLabels),
+      if (item is MediaItem)
+        if (newEpisodesFor(context, item) case final NewEpisodes fresh) _NewEpisodesStrip(fresh: fresh),
     ];
     return ExcludeSemantics(
       child: _CatalogFocusBorder(
@@ -1470,6 +1474,40 @@ class _CatalogBadges extends StatelessWidget {
             ),
           ],
         ],
+      ),
+    );
+  }
+}
+
+/// Netflix-style strip along the bottom of a show's poster when episodes
+/// after the last one watched have arrived.
+class _NewEpisodesStrip extends StatelessWidget {
+  final NewEpisodes fresh;
+
+  const _NewEpisodesStrip({required this.fresh});
+
+  @override
+  Widget build(BuildContext context) {
+    final text = fresh.newSeason
+        ? t.jellyfinPlus.newSeason
+        : fresh.count > 1
+        ? t.jellyfinPlus.newEpisodes(n: fresh.count)
+        : t.jellyfinPlus.newEpisode;
+    return Positioned(
+      key: const Key('new-episodes-strip'),
+      left: 0,
+      right: 0,
+      bottom: 0,
+      child: Container(
+        padding: const EdgeInsets.symmetric(vertical: 3, horizontal: 4),
+        color: const Color(0xFFE50914),
+        child: Text(
+          text,
+          textAlign: TextAlign.center,
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+          style: const TextStyle(color: Colors.white, fontSize: 10, fontWeight: FontWeight.w700, height: 1.1),
+        ),
       ),
     );
   }

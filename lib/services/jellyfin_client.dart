@@ -31,6 +31,7 @@ import '../media/server_home_rows_client.dart';
 import '../media/library_row_settings_client.dart';
 import '../media/library_tmdb_index.dart';
 import '../media/library_icons_client.dart';
+import '../media/new_episodes_client.dart';
 import '../models/library_explore_focus.dart';
 import '../models/library_row_settings.dart';
 import '../models/catalog/catalog_item.dart';
@@ -304,6 +305,7 @@ class JellyfinClient
         LibraryRowSettingsClient,
         LibraryTmdbIndexClient,
         LibraryIconsClient,
+        NewEpisodesClient,
         MediaServerClient,
         SeasonEpisodePagingClient,
         MediaDeletionPermissionClient,

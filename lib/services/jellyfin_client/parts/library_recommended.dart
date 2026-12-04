@@ -355,6 +355,8 @@ mixin _JellyfinLibraryRecommendedMethods on _JellyfinClientInternals {
     return LibraryTmdbIndex(movies: movies, shows: shows, items: items);
   }
 
+  String get libraryUserId => connection.userId;
+
   /// A few items by id, mapped like any browse row.
   Future<List<MediaItem>> fetchItemsByIds(List<String> ids) async {
     if (ids.isEmpty) return const [];
@@ -409,5 +411,70 @@ mixin _JellyfinLibraryRecommendedMethods on _JellyfinClientInternals {
     };
     final writeResponse = await _http.post(path, queryParameters: _rowSettingsQuery, body: body);
     throwIfHttpError(writeResponse);
+  }
+
+  /// Shows with new episodes for this user: recently added, unwatched, and
+  /// after the last episode they watched. Shows they never started are left
+  /// out, so a new episode of something unwatched raises nothing.
+  Future<Map<String, NewEpisodes>> fetchNewEpisodes({Duration window = const Duration(days: 14)}) async {
+    final query = {
+      'userId': connection.userId,
+      'Recursive': 'true',
+      'IncludeItemTypes': 'Episode',
+      'EnableImages': 'false',
+    };
+    final (recentResponse, playedResponse) = await (
+      _http.get(
+        '/Items',
+        queryParameters: {
+          ...query,
+          'IsPlayed': 'false',
+          'SortBy': 'DateCreated',
+          'SortOrder': 'Descending',
+          'Limit': '400',
+          'Fields': 'DateCreated',
+        },
+      ),
+      _http.get(
+        '/Items',
+        queryParameters: {
+          ...query,
+          'IsPlayed': 'true',
+          'SortBy': 'DatePlayed',
+          'SortOrder': 'Descending',
+          'Limit': '2000',
+          'EnableUserData': 'false',
+        },
+      ),
+    ).wait;
+    throwIfHttpError(recentResponse);
+    throwIfHttpError(playedResponse);
+    // Where each started show is up to: its furthest watched (season, episode).
+    final watchedUpTo = <String, (int, int)>{};
+    for (final episode in _itemsArray(playedResponse.data)) {
+      final series = episode['SeriesId'];
+      if (series is! String) continue;
+      final at = ((episode['ParentIndexNumber'] as num?)?.toInt() ?? 0, (episode['IndexNumber'] as num?)?.toInt() ?? 0);
+      final best = watchedUpTo[series];
+      if (best == null || at.$1 > best.$1 || (at.$1 == best.$1 && at.$2 > best.$2)) watchedUpTo[series] = at;
+    }
+    final since = DateTime.now().toUtc().subtract(window);
+    final found = <String, (int, bool)>{};
+    for (final episode in _itemsArray(recentResponse.data)) {
+      final added = DateTime.tryParse('${episode['DateCreated'] ?? ''}');
+      if (added == null || added.isBefore(since)) break;
+      final series = episode['SeriesId'];
+      final upTo = series is String ? watchedUpTo[series] : null;
+      if (upTo == null) continue;
+      final season = (episode['ParentIndexNumber'] as num?)?.toInt() ?? 0;
+      final number = (episode['IndexNumber'] as num?)?.toInt() ?? 0;
+      if (season == 0) continue; // specials
+      if (season < upTo.$1 || (season == upTo.$1 && number <= upTo.$2)) continue;
+      final current = found[series] ?? (0, true);
+      found[series as String] = (current.$1 + 1, current.$2 && season > upTo.$1);
+    }
+    return {
+      for (final entry in found.entries) entry.key: NewEpisodes(count: entry.value.$1, newSeason: entry.value.$2),
+    };
   }
 }
