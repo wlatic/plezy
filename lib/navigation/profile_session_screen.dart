@@ -10,6 +10,7 @@ import '../focus/covered_route_focus_boundary.dart';
 import '../focus/key_event_utils.dart';
 import '../media/ids.dart';
 import '../media/library_tmdb_index.dart';
+import '../services/upcoming_movies_row.dart';
 import '../media/media_server_client.dart';
 import '../profiles/active_profile_provider.dart';
 import '../profiles/plex_home_service.dart';
@@ -271,6 +272,7 @@ class _ProfileSessionScreenState extends State<ProfileSessionScreen> {
                 update: (context, trackers, seerr, holyarrs, activeProfile, previous) {
                   final provider = previous ?? _createCatalogSourcesProvider(context);
                   provider.update(trackers, seerr, holyarrs);
+                  UpcomingMoviesRow.seerrSource = () => provider.seerrSource;
                   unawaited(provider.onProfileBindingStateChanged(activeProfile.isBinding));
                   return provider;
                 },

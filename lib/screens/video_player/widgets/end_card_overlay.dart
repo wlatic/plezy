@@ -16,13 +16,17 @@ const double endCardVideoScale = 0.42;
 /// How many suggestions the end card shows.
 const int endCardSuggestionCount = 6;
 
-/// The suggestions the end card offers: unwatched library titles first, then
-/// titles to request if the library has too few.
-List<MediaItem> endCardItems(WhatsNextSuggestions suggestions) => [
-  ?suggestions.pick,
-  ...suggestions.fromLibrary.where((item) => !item.isWatched),
-  ...suggestions.toRequest,
-].take(endCardSuggestionCount).toList();
+/// The suggestions the end card offers: half from the library (unwatched,
+/// Watch now) and half to ask for (Download), so both always show when both
+/// exist; a short side's slots go to the other.
+List<MediaItem> endCardItems(WhatsNextSuggestions suggestions) {
+  final owned = [?suggestions.pick, ...suggestions.fromLibrary.where((item) => !item.isWatched)];
+  final toAsk = suggestions.toRequest;
+  const half = endCardSuggestionCount ~/ 2;
+  final ownedCount = owned.length.clamp(0, endCardSuggestionCount - toAsk.length.clamp(0, half));
+  final askCount = toAsk.length.clamp(0, endCardSuggestionCount - ownedCount);
+  return [...owned.take(ownedCount), ...toAsk.take(askCount)];
+}
 
 /// While end credits play: a small What's next button, and once pressed, a
 /// row of suggestions beside the shrunken picture, with the selected one's
@@ -105,7 +109,7 @@ class _VideoPlayerEndCardOverlayState extends State<VideoPlayerEndCardOverlay> {
 
     final items = endCardItems(suggestions);
     final selected = items.firstOrNull;
-    final tileWidth = (size.width - 96 - 12 * (endCardSuggestionCount - 1)) / endCardSuggestionCount;
+    final tileWidth = (size.width - 96 - 12 * (endCardSuggestionCount - 1) - 24) / endCardSuggestionCount;
     // Leave room for the label under each poster.
     final tileHeight = tileWidth * 1.3;
     void focusTiles() => items.isEmpty ? widget.moreFocus.requestFocus() : widget.tileFocus[0].requestFocus();
@@ -125,15 +129,36 @@ class _VideoPlayerEndCardOverlayState extends State<VideoPlayerEndCardOverlay> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              ClipRRect(
-                borderRadius: BorderRadius.circular(8),
-                child: OptimizedMediaImage(
-                  client: owned ? context.tryGetMediaClientForServer(serverIdOrNull(item.serverId)) : null,
-                  imagePath: item.thumbPath,
-                  width: tileWidth,
-                  height: tileHeight,
-                  fit: BoxFit.cover,
-                ),
+              Stack(
+                children: [
+                  ClipRRect(
+                    borderRadius: BorderRadius.circular(8),
+                    // Titles not in the library are dimmed: they cannot play.
+                    child: Opacity(
+                      opacity: owned ? 1 : 0.55,
+                      child: OptimizedMediaImage(
+                        client: owned ? context.tryGetMediaClientForServer(serverIdOrNull(item.serverId)) : null,
+                        imagePath: item.thumbPath,
+                        width: tileWidth,
+                        height: tileHeight,
+                        fit: BoxFit.cover,
+                      ),
+                    ),
+                  ),
+                  if (!owned)
+                    Positioned(
+                      left: 6,
+                      top: 6,
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                        decoration: BoxDecoration(
+                          color: Colors.black.withValues(alpha: 0.75),
+                          borderRadius: BorderRadius.circular(4),
+                        ),
+                        child: Text('Not in library', style: theme.textTheme.labelSmall?.copyWith(color: textColor)),
+                      ),
+                    ),
+                ],
               ),
               const SizedBox(height: 6),
               // What selecting it does: play it now, or ask for it.
@@ -182,8 +207,8 @@ class _VideoPlayerEndCardOverlayState extends State<VideoPlayerEndCardOverlay> {
                           children: [
                             Text(
                               shown.isCatalogItem
-                                  ? 'Not in your library yet — Download to ask for it'
-                                  : 'In your library',
+                                  ? 'Not in your library — Download asks for it, it will not play yet'
+                                  : 'In your library — plays now',
                               style: theme.textTheme.labelLarge?.copyWith(color: muted),
                             ),
                             const SizedBox(height: 6),
@@ -210,7 +235,42 @@ class _VideoPlayerEndCardOverlayState extends State<VideoPlayerEndCardOverlay> {
                 const Spacer(),
                 Row(
                   children: [
-                    for (var i = 0; i < items.length; i++) ...[if (i > 0) const SizedBox(width: 12), tile(i)],
+                    for (final (label, icon, group) in [
+                      (
+                        'Watch now — in your library',
+                        Symbols.play_circle_rounded,
+                        items.where((i) => !i.isCatalogItem),
+                      ),
+                      ('Download — not in your library', Symbols.download_rounded, items.where((i) => i.isCatalogItem)),
+                    ])
+                      if (group.isNotEmpty)
+                        SizedBox(
+                          width: group.length * (tileWidth + 12) + 24,
+                          child: Row(
+                            children: [
+                              AppIcon(icon, fill: 1, size: 18, color: muted),
+                              const SizedBox(width: 6),
+                              Flexible(
+                                child: Text(
+                                  label,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: theme.textTheme.labelLarge?.copyWith(color: muted),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                  ],
+                ),
+                const SizedBox(height: 8),
+                Row(
+                  children: [
+                    for (var i = 0; i < items.length; i++) ...[
+                      // A wider gap where the Watch now titles end and the
+                      // Download ones begin.
+                      if (i > 0) SizedBox(width: items[i].isCatalogItem != items[i - 1].isCatalogItem ? 36 : 12),
+                      tile(i),
+                    ],
                   ],
                 ),
                 const SizedBox(height: 16),
