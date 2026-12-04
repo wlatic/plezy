@@ -17,11 +17,20 @@ void main() {
   });
 
   test('a short side gives its slots to the other', () {
-    expect(endCardItems(WhatsNextSuggestions(fromLibrary: _n('own', 8), toRequest: _n('ask', 1))).length, 6);
+    expect(endCardItems(WhatsNextSuggestions(fromLibrary: _n('own', 8), toRequest: _n('ask', 1)), count: 6).length, 6);
     expect(
       endCardItems(WhatsNextSuggestions(fromLibrary: _n('own', 1), toRequest: _n('ask', 8))).map((i) => i.id).first,
       'own0',
     );
     expect(endCardItems(const WhatsNextSuggestions()).isEmpty, isTrue);
+  });
+
+  test('Download titles can be left out', () {
+    final items = endCardItems(
+      WhatsNextSuggestions(fromLibrary: _n('own', 8), toRequest: _n('ask', 8)),
+      count: 4,
+      includeDownloads: false,
+    );
+    expect(items.map((i) => i.id), ['own0', 'own1', 'own2', 'own3']);
   });
 }

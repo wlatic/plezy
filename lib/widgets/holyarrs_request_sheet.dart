@@ -1,3 +1,4 @@
+import '../i18n/strings.g.dart';
 import 'package:flutter/material.dart';
 
 import '../media/media_kind.dart';
@@ -20,7 +21,7 @@ Future<void> showHolyArrsRequestSheet(
     builder: (context) => _HolyArrsRequestDialog(source: source, kind: kind, tmdbId: tmdbId, title: title),
   );
   if (requested == true && context.mounted) {
-    showSuccessSnackBar(context, 'Requested $title. It is waiting for approval in HolyArrs.');
+    showSuccessSnackBar(context, t.jellyfinPlus.holyarrs.requested(title: title));
   }
 }
 
@@ -66,7 +67,7 @@ class _HolyArrsRequestDialogState extends State<_HolyArrsRequestDialog> {
       if (!mounted) return;
       setState(() {
         _allowance = left == null
-            ? 'No weekly limit'
+            ? t.jellyfinPlus.holyarrs.noWeeklyLimit
             : '$left ${_isShow ? 'show' : 'movie'} request${left == 1 ? '' : 's'} left this week';
       });
     } on HolyArrsException catch (e) {
@@ -78,7 +79,7 @@ class _HolyArrsRequestDialogState extends State<_HolyArrsRequestDialog> {
 
   void _applyError(HolyArrsException e) {
     _requestsOff = e.isPartOff;
-    _error = e.isPartOff ? 'Requests are switched off in HolyArrs right now.' : e.message;
+    _error = e.isPartOff ? t.jellyfinPlus.holyarrs.requestsOff : e.message;
     // The focused Request button is about to be disabled; keep the remote
     // on something it can press.
     if (_requestsOff) WidgetsBinding.instance.addPostFrameCallback((_) => _cancelFocus.requestFocus());
@@ -95,7 +96,7 @@ class _HolyArrsRequestDialogState extends State<_HolyArrsRequestDialog> {
     } on HolyArrsException catch (e) {
       if (mounted) setState(() => _applyError(e));
     } catch (e) {
-      if (mounted) setState(() => _error = 'Could not reach HolyArrs: $e');
+      if (mounted) setState(() => _error = t.jellyfinPlus.holyarrs.couldNotReach(error: '$e'));
     } finally {
       if (mounted) setState(() => _busy = false);
     }
@@ -105,7 +106,7 @@ class _HolyArrsRequestDialogState extends State<_HolyArrsRequestDialog> {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     return AlertDialog(
-      title: Text('Request ${widget.title}'),
+      title: Text(t.jellyfinPlus.holyarrs.requestTitle(title: widget.title)),
       content: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -116,14 +117,14 @@ class _HolyArrsRequestDialogState extends State<_HolyArrsRequestDialog> {
               onChanged: (v) {
                 if (!_busy) setState(() => _newSeasonsOnly = v ?? false);
               },
-              child: const Column(
+              child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  RadioListTile<bool>(value: false, title: Text('Whole show')),
+                  RadioListTile<bool>(value: false, title: Text(t.jellyfinPlus.holyarrs.wholeShow)),
                   RadioListTile<bool>(
                     value: true,
-                    title: Text('New seasons only'),
-                    subtitle: Text('Seasons and episodes that air from now on'),
+                    title: Text(t.jellyfinPlus.holyarrs.newSeasonsOnly),
+                    subtitle: Text(t.jellyfinPlus.holyarrs.newSeasonsOnlyDescription),
                   ),
                 ],
               ),
@@ -139,12 +140,12 @@ class _HolyArrsRequestDialogState extends State<_HolyArrsRequestDialog> {
         TextButton(
           focusNode: _cancelFocus,
           onPressed: _busy ? null : () => Navigator.of(context).pop(false),
-          child: const Text('Cancel'),
+          child: Text(t.jellyfinPlus.holyarrs.cancel),
         ),
         FilledButton(
           autofocus: !_requestsOff,
           onPressed: _busy || _requestsOff ? null : _request,
-          child: const Text('Request'),
+          child: Text(t.jellyfinPlus.holyarrs.request),
         ),
       ],
     );

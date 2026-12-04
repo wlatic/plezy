@@ -1,3 +1,4 @@
+import '../i18n/strings.g.dart';
 import 'dart:async';
 
 import 'package:flutter/material.dart';
@@ -84,8 +85,8 @@ class _WhatsNextScreenState extends State<WhatsNextScreen> {
   }
 
   List<MediaHub> get _hubs => [
-    if (_fromLibrary.isNotEmpty) _hub('library', 'Watch now — in your library', _fromLibrary),
-    if (_toRequest.isNotEmpty) _hub('request', 'Download — not in your library yet', _toRequest),
+    if (_fromLibrary.isNotEmpty) _hub('library', t.jellyfinPlus.watchNowGroup, _fromLibrary),
+    if (_toRequest.isNotEmpty) _hub('request', t.jellyfinPlus.downloadGroupPage, _toRequest),
   ];
 
   MediaHub _hub(String id, String title, List<MediaItem> items) => MediaHub(
@@ -123,7 +124,7 @@ class _WhatsNextScreenState extends State<WhatsNextScreen> {
     final hubs = _hubs;
     return Scaffold(
       appBar: AppBar(
-        title: Text('You finished $_finishedTitle'),
+        title: Text(t.jellyfinPlus.youFinished(title: _finishedTitle)),
         leading: IconButton(
           icon: const AppIcon(Symbols.close_rounded, fill: 1),
           onPressed: () => Navigator.pop(context),
@@ -132,7 +133,7 @@ class _WhatsNextScreenState extends State<WhatsNextScreen> {
       body: _loading
           ? const Center(child: CircularProgressIndicator())
           : pick == null && hubs.isEmpty
-          ? Center(child: Text('Nothing to suggest yet.', style: theme.textTheme.titleMedium))
+          ? Center(child: Text(t.jellyfinPlus.nothingToSuggest, style: theme.textTheme.titleMedium))
           : ListView(
               padding: const EdgeInsets.symmetric(vertical: 8),
               children: [
@@ -157,7 +158,7 @@ class _WhatsNextScreenState extends State<WhatsNextScreen> {
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              Text('Watch next', style: theme.textTheme.labelLarge),
+                              Text(t.jellyfinPlus.watchNext, style: theme.textTheme.labelLarge),
                               const SizedBox(height: 4),
                               Text(pick.title ?? '', style: theme.textTheme.headlineSmall),
                               if (pick.year != null) Text('${pick.year}', style: theme.textTheme.bodyMedium),
@@ -178,7 +179,7 @@ class _WhatsNextScreenState extends State<WhatsNextScreen> {
                                     pick.kind == MediaKind.movie ? Symbols.play_arrow_rounded : Symbols.info_rounded,
                                     fill: 1,
                                   ),
-                                  label: Text(pick.kind == MediaKind.movie ? 'Play' : 'Open'),
+                                  label: Text(pick.kind == MediaKind.movie ? t.jellyfinPlus.play : t.jellyfinPlus.open),
                                 ),
                               ),
                             ],

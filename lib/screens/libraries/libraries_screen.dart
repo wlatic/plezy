@@ -727,7 +727,7 @@ class _LibrariesScreenState extends State<LibrariesScreen>
       await client.saveLibraryExploreFocus(library.id, library.kind, choice.focus);
     } catch (e) {
       appLogger.w('Saving the Explore focus failed', error: e);
-      if (mounted) showErrorSnackBar(context, 'Could not save what to explore');
+      if (mounted) showErrorSnackBar(context, t.jellyfinPlus.couldNotSaveExplore);
       return;
     }
     if (!mounted) return;
@@ -1030,14 +1030,14 @@ class _LibrariesScreenState extends State<LibrariesScreen>
         FocusableAction(
           debugLabel: 'libraries_rows',
           icon: Symbols.view_list_rounded,
-          tooltip: 'Customize rows',
+          tooltip: t.jellyfinPlus.customizeRows,
           onPressed: () => unawaited(_showLibraryRowsSheet(selectedLibrary)),
         ),
       if (selectedLibrary != null && _rowSettingsClientFor(selectedLibrary) != null)
         FocusableAction(
           debugLabel: 'libraries_explore_focus',
           icon: Symbols.explore_rounded,
-          tooltip: 'What to explore',
+          tooltip: t.jellyfinPlus.whatToExplore,
           onPressed: () => unawaited(_showExploreFocusDialog(selectedLibrary)),
         ),
       if (selectedLibrary != null && MediaListPlaybackLauncher.canShuffleLibrary(selectedLibrary))

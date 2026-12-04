@@ -1,3 +1,4 @@
+import '../i18n/strings.g.dart';
 import 'package:flutter/material.dart';
 import 'package:material_symbols_icons/symbols.dart';
 
@@ -29,6 +30,7 @@ Future<LibraryExploreFocusChoice?> showLibraryExploreFocusDialog(
     libraryTitle: libraryTitle,
     initialKind: current?.kind ?? (libraryKind == MediaKind.movie ? MediaKind.movie : MediaKind.show),
     initialGenres: current?.genres ?? const [],
+    initialAnime: current?.anime ?? false,
     hasCurrent: current != null,
   ),
 );
@@ -38,8 +40,11 @@ class _ExploreFocusDialog extends StatefulWidget {
     required this.libraryTitle,
     required this.initialKind,
     required this.initialGenres,
+    required this.initialAnime,
     required this.hasCurrent,
   });
+
+  final bool initialAnime;
 
   final String libraryTitle;
   final MediaKind initialKind;
@@ -53,8 +58,10 @@ class _ExploreFocusDialog extends StatefulWidget {
 class _ExploreFocusDialogState extends State<_ExploreFocusDialog> {
   late MediaKind _kind = widget.initialKind;
   late final Set<int> _genres = {...widget.initialGenres};
+  late bool _anime = widget.initialAnime;
 
   void _setKind(MediaKind kind) => setState(() {
+    _anime = false;
     if (kind == _kind) return;
     _kind = kind;
     // Keep the genres both kinds share (Documentary, Comedy, ...).
@@ -64,36 +71,41 @@ class _ExploreFocusDialogState extends State<_ExploreFocusDialog> {
   @override
   Widget build(BuildContext context) {
     final genres = TmdbGenres.of(_kind);
-    Widget kindTile(MediaKind kind, String label, IconData icon) => ListTile(
-      autofocus: kind == _kind,
+    Widget choiceTile(bool selected, String label, IconData icon, VoidCallback onTap) => ListTile(
+      autofocus: selected,
       leading: AppIcon(icon, fill: 1),
       title: Text(label),
-      trailing: AppIcon(kind == _kind ? Symbols.radio_button_checked_rounded : Symbols.radio_button_unchecked_rounded),
-      onTap: () => _setKind(kind),
+      trailing: AppIcon(selected ? Symbols.radio_button_checked_rounded : Symbols.radio_button_unchecked_rounded),
+      onTap: onTap,
     );
+    Widget kindTile(MediaKind kind, String label, IconData icon) =>
+        choiceTile(!_anime && kind == _kind, label, icon, () => _setKind(kind));
 
     return AlertDialog(
-      title: Text('What should ${widget.libraryTitle} explore?'),
+      title: Text(t.jellyfinPlus.exploreQuestion(library: widget.libraryTitle)),
       content: SizedBox(
         width: 520,
         height: 520,
         child: ListView(
           children: [
-            Text(
-              'Explore shows titles from these genres that you do not have yet, '
-              'instead of the usual picks.',
-              style: Theme.of(context).textTheme.bodyMedium,
-            ),
+            Text(t.jellyfinPlus.exploreExplain, style: Theme.of(context).textTheme.bodyMedium),
             const SizedBox(height: 8),
-            kindTile(MediaKind.show, 'Shows', Symbols.tv_rounded),
-            kindTile(MediaKind.movie, 'Movies', Symbols.movie_rounded),
-            const Divider(),
-            for (final entry in genres.entries)
-              CheckboxListTile(
-                value: _genres.contains(entry.key),
-                title: Text(entry.value),
-                onChanged: (on) => setState(() => on == true ? _genres.add(entry.key) : _genres.remove(entry.key)),
-              ),
+            kindTile(MediaKind.show, t.jellyfinPlus.shows, Symbols.tv_rounded),
+            kindTile(MediaKind.movie, t.jellyfinPlus.movies, Symbols.movie_rounded),
+            choiceTile(
+              _anime,
+              t.jellyfinPlus.animeSources,
+              Symbols.auto_awesome_rounded,
+              () => setState(() => _anime = true),
+            ),
+            if (!_anime) const Divider(),
+            if (!_anime)
+              for (final entry in genres.entries)
+                CheckboxListTile(
+                  value: _genres.contains(entry.key),
+                  title: Text(entry.value),
+                  onChanged: (on) => setState(() => on == true ? _genres.add(entry.key) : _genres.remove(entry.key)),
+                ),
           ],
         ),
       ),
@@ -101,23 +113,25 @@ class _ExploreFocusDialogState extends State<_ExploreFocusDialog> {
         if (widget.hasCurrent)
           TextButton(
             onPressed: () => Navigator.pop(context, LibraryExploreFocusChoice.cleared),
-            child: const Text('Use the usual picks'),
+            child: Text(t.jellyfinPlus.usualPicks),
           ),
         TextButton(onPressed: () => Navigator.pop(context), child: const Text('Cancel')),
         FilledButton(
-          onPressed: _genres.isEmpty
+          onPressed: !_anime && _genres.isEmpty
               ? null
               : () => Navigator.pop(
                   context,
                   LibraryExploreFocusChoice(
-                    LibraryExploreFocus(
-                      kind: _kind,
-                      // Keep the list's order, not the order they were ticked.
-                      genres: [
-                        for (final g in genres.keys)
-                          if (_genres.contains(g)) g,
-                      ],
-                    ),
+                    _anime
+                        ? const LibraryExploreFocus.anime()
+                        : LibraryExploreFocus(
+                            kind: _kind,
+                            // Keep the list's order, not the order they were ticked.
+                            genres: [
+                              for (final g in genres.keys)
+                                if (_genres.contains(g)) g,
+                            ],
+                          ),
                   ),
                 ),
           child: const Text('Save'),

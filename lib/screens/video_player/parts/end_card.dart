@@ -44,6 +44,7 @@ extension _VideoPlayerEndCardMethods on VideoPlayerScreenState {
   /// them over (no Skip Credits button then).
   bool _onEndCreditsStarted() {
     if (_endCard.dismissed) return false;
+    if (!(SettingsService.instanceOrNull?.read(SettingsService.whatsNextCard) ?? true)) return false;
     if (_endCard.visible) return true;
     final item = _currentMetadata;
     if (widget.isLive ||

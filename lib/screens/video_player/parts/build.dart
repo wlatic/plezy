@@ -348,6 +348,9 @@ extension _VideoPlayerBuildMethods on VideoPlayerScreenState {
                             : null,
                         toastController: _toastController,
                         onEndCreditsStarted: _onEndCreditsStarted,
+                        endCreditsLead: Duration(
+                          seconds: SettingsService.instanceOrNull?.read(SettingsService.whatsNextLeadSeconds) ?? 120,
+                        ),
                       ),
                     );
                     // The end-credits card shrinks the picture to the top

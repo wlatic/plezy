@@ -1,3 +1,4 @@
+import '../../../i18n/strings.g.dart';
 import 'package:flutter/material.dart';
 import 'package:material_symbols_icons/symbols.dart';
 
@@ -8,23 +9,27 @@ import '../../../media/media_item.dart';
 import '../../../utils/provider_extensions.dart';
 import '../../../widgets/app_icon.dart';
 import '../../../widgets/optimized_media_image.dart';
+import '../../../services/settings_service.dart';
 import '../../whats_next_screen.dart';
 
 /// Fraction of the screen the picture keeps while the end card is up.
 const double endCardVideoScale = 0.42;
 
-/// How many suggestions the end card shows.
-const int endCardSuggestionCount = 6;
+/// The most suggestions the end card can show (one focus node each).
+const int endCardSuggestionCount = 8;
 
 /// The suggestions the end card offers: half from the library (unwatched,
 /// Watch now) and half to ask for (Download), so both always show when both
 /// exist; a short side's slots go to the other.
-List<MediaItem> endCardItems(WhatsNextSuggestions suggestions) {
+List<MediaItem> endCardItems(WhatsNextSuggestions suggestions, {int? count, bool? includeDownloads}) {
+  final settings = SettingsService.instanceOrNull;
+  final total = (count ?? settings?.read(SettingsService.whatsNextCount) ?? 6).clamp(2, endCardSuggestionCount);
+  final withDownloads = includeDownloads ?? settings?.read(SettingsService.whatsNextIncludeDownloads) ?? true;
   final owned = [?suggestions.pick, ...suggestions.fromLibrary.where((item) => !item.isWatched)];
-  final toAsk = suggestions.toRequest;
-  const half = endCardSuggestionCount ~/ 2;
-  final ownedCount = owned.length.clamp(0, endCardSuggestionCount - toAsk.length.clamp(0, half));
-  final askCount = toAsk.length.clamp(0, endCardSuggestionCount - ownedCount);
+  final toAsk = withDownloads ? suggestions.toRequest : const <MediaItem>[];
+  final half = total ~/ 2;
+  final ownedCount = owned.length.clamp(0, total - toAsk.length.clamp(0, half));
+  final askCount = toAsk.length.clamp(0, total - ownedCount);
   return [...owned.take(ownedCount), ...toAsk.take(askCount)];
 }
 
@@ -81,7 +86,7 @@ class _VideoPlayerEndCardOverlayState extends State<VideoPlayerEndCardOverlay> {
           child: FilledButton.icon(
             onPressed: widget.onOpen,
             icon: const AppIcon(Symbols.movie_rounded, fill: 1),
-            label: const Text("What's next"),
+            label: Text(t.jellyfinPlus.whatsNextButton),
           ),
         ),
       );
@@ -101,7 +106,7 @@ class _VideoPlayerEndCardOverlayState extends State<VideoPlayerEndCardOverlay> {
           children: [
             const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2)),
             const SizedBox(width: 12),
-            Text('Finding something to watch next…', style: theme.textTheme.titleMedium?.copyWith(color: muted)),
+            Text(t.jellyfinPlus.findingSuggestions, style: theme.textTheme.titleMedium?.copyWith(color: muted)),
           ],
         ),
       );
@@ -109,7 +114,9 @@ class _VideoPlayerEndCardOverlayState extends State<VideoPlayerEndCardOverlay> {
 
     final items = endCardItems(suggestions);
     final selected = items.firstOrNull;
-    final tileWidth = (size.width - 96 - 12 * (endCardSuggestionCount - 1) - 24) / endCardSuggestionCount;
+    // Tiles keep the size six would have, so fewer leave room rather than grow.
+    final slots = items.length.clamp(6, endCardSuggestionCount);
+    final tileWidth = (size.width - 96 - 12 * (slots - 1) - 24) / slots;
     // Leave room for the label under each poster.
     final tileHeight = tileWidth * 1.3;
     void focusTiles() => items.isEmpty ? widget.moreFocus.requestFocus() : widget.tileFocus[0].requestFocus();
@@ -155,7 +162,10 @@ class _VideoPlayerEndCardOverlayState extends State<VideoPlayerEndCardOverlay> {
                           color: Colors.black.withValues(alpha: 0.75),
                           borderRadius: BorderRadius.circular(4),
                         ),
-                        child: Text('Not in library', style: theme.textTheme.labelSmall?.copyWith(color: textColor)),
+                        child: Text(
+                          t.jellyfinPlus.notInLibrary,
+                          style: theme.textTheme.labelSmall?.copyWith(color: textColor),
+                        ),
                       ),
                     ),
                 ],
@@ -171,7 +181,10 @@ class _VideoPlayerEndCardOverlayState extends State<VideoPlayerEndCardOverlay> {
                     color: textColor,
                   ),
                   const SizedBox(width: 4),
-                  Text(owned ? 'Watch now' : 'Download', style: theme.textTheme.labelLarge?.copyWith(color: textColor)),
+                  Text(
+                    owned ? t.jellyfinPlus.watchNow : t.jellyfinPlus.download,
+                    style: theme.textTheme.labelLarge?.copyWith(color: textColor),
+                  ),
                 ],
               ),
             ],
@@ -198,7 +211,7 @@ class _VideoPlayerEndCardOverlayState extends State<VideoPlayerEndCardOverlay> {
                   height: size.height * endCardVideoScale - 40,
                   child: shown == null
                       ? Text(
-                          'Nothing like this to suggest yet.',
+                          t.jellyfinPlus.nothingToSuggest,
                           style: theme.textTheme.titleMedium?.copyWith(color: textColor),
                         )
                       : Column(
@@ -206,9 +219,7 @@ class _VideoPlayerEndCardOverlayState extends State<VideoPlayerEndCardOverlay> {
                           mainAxisAlignment: MainAxisAlignment.end,
                           children: [
                             Text(
-                              shown.isCatalogItem
-                                  ? 'Not in your library — Download asks for it, it will not play yet'
-                                  : 'In your library — plays now',
+                              shown.isCatalogItem ? t.jellyfinPlus.notInLibraryDetail : t.jellyfinPlus.inLibraryDetail,
                               style: theme.textTheme.labelLarge?.copyWith(color: muted),
                             ),
                             const SizedBox(height: 6),
@@ -236,12 +247,8 @@ class _VideoPlayerEndCardOverlayState extends State<VideoPlayerEndCardOverlay> {
                 Row(
                   children: [
                     for (final (label, icon, group) in [
-                      (
-                        'Watch now — in your library',
-                        Symbols.play_circle_rounded,
-                        items.where((i) => !i.isCatalogItem),
-                      ),
-                      ('Download — not in your library', Symbols.download_rounded, items.where((i) => i.isCatalogItem)),
+                      (t.jellyfinPlus.watchNowGroup, Symbols.play_circle_rounded, items.where((i) => !i.isCatalogItem)),
+                      (t.jellyfinPlus.downloadGroup, Symbols.download_rounded, items.where((i) => i.isCatalogItem)),
                     ])
                       if (group.isNotEmpty)
                         SizedBox(
@@ -285,7 +292,7 @@ class _VideoPlayerEndCardOverlayState extends State<VideoPlayerEndCardOverlay> {
                       child: OutlinedButton(
                         onPressed: widget.onWatchCredits,
                         style: OutlinedButton.styleFrom(foregroundColor: textColor),
-                        child: const Text('Watch credits'),
+                        child: Text(t.jellyfinPlus.watchCredits),
                       ),
                     ),
                     const SizedBox(width: 12),
@@ -298,7 +305,7 @@ class _VideoPlayerEndCardOverlayState extends State<VideoPlayerEndCardOverlay> {
                       child: OutlinedButton(
                         onPressed: widget.onMore,
                         style: OutlinedButton.styleFrom(foregroundColor: textColor),
-                        child: const Text('More suggestions'),
+                        child: Text(t.jellyfinPlus.moreSuggestions),
                       ),
                     ),
                   ],

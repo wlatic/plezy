@@ -1,3 +1,4 @@
+import '../i18n/strings.g.dart';
 import 'dart:convert';
 
 import '../media/media_kind.dart';
@@ -61,16 +62,16 @@ abstract final class LibraryRows {
         ];
 
   static String title(String id, MediaKind kind) => switch (id) {
-    continueWatching => 'Continue Watching',
-    released => kind == MediaKind.movie ? 'New Releases' : 'Latest Shows',
-    newEpisodes => 'New Episodes',
-    because => 'Because You Watched',
-    gems => kind == MediaKind.movie ? 'Hidden Gems' : 'Unwatched Picks',
-    topRated => 'Top Rated',
-    collections => 'Finish the Collection',
-    explore => 'Explore row',
-    recentlyAdded => 'Recently Added',
-    exploreTab => 'Explore tab',
+    continueWatching => t.jellyfinPlus.rows.continueWatching,
+    released => kind == MediaKind.movie ? t.jellyfinPlus.rows.newReleases : t.jellyfinPlus.rows.latestShows,
+    newEpisodes => t.jellyfinPlus.rows.newEpisodes,
+    because => t.jellyfinPlus.rows.because,
+    gems => kind == MediaKind.movie ? t.jellyfinPlus.rows.hiddenGems : t.jellyfinPlus.rows.unwatchedPicks,
+    topRated => t.jellyfinPlus.rows.topRated,
+    collections => t.jellyfinPlus.rows.finishCollection,
+    explore => t.jellyfinPlus.rows.exploreRow,
+    recentlyAdded => t.jellyfinPlus.rows.recentlyAdded,
+    exploreTab => t.jellyfinPlus.rows.exploreTab,
     _ => id,
   };
 

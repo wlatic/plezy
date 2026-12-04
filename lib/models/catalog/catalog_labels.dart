@@ -9,6 +9,7 @@ library;
 
 import '../../i18n/strings.g.dart';
 import '../../services/catalog/catalog_source.dart';
+import '../../services/settings_service.dart';
 import 'catalog_item.dart';
 import 'catalog_metadata.dart';
 
@@ -115,8 +116,12 @@ String requestStateLabel(CatalogRequestState request, {required bool is4k}) {
   return switch (request) {
     CatalogRequestState.pending => t.explore.badge.pendingApproval,
     // Requested and approved, or monitored by Radarr/Sonarr but not here yet:
-    // either way the household is waiting for it to download.
-    CatalogRequestState.approved || CatalogRequestState.processing => 'Waiting',
+    // with the setting on, both read as waiting for it to download.
+    CatalogRequestState.approved || CatalogRequestState.processing
+        when SettingsService.instanceOrNull?.read(SettingsService.waitingRequestBadge) ?? false =>
+      t.jellyfinPlus.badgeWaiting,
+    CatalogRequestState.approved => t.explore.badge.requested,
+    CatalogRequestState.processing => t.explore.badge.processing,
     CatalogRequestState.declined => t.explore.badge.declined,
     CatalogRequestState.failed => t.explore.badge.requestFailed,
   };

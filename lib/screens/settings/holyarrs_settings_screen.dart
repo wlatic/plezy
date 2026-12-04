@@ -1,3 +1,4 @@
+import '../../i18n/strings.g.dart';
 import 'package:flutter/material.dart';
 import 'package:material_symbols_icons/symbols.dart';
 import 'package:provider/provider.dart';
@@ -23,7 +24,7 @@ class HolyArrsSettingsScreen extends StatefulWidget {
 }
 
 class _HolyArrsSettingsScreenState extends State<HolyArrsSettingsScreen> {
-  final _url = TextEditingController(text: 'http://10.0.10.100:6262');
+  final _url = TextEditingController();
   final _name = TextEditingController();
   final _secret = TextEditingController();
   var _method = _HolyArrsSignIn.apiKey;
@@ -63,7 +64,7 @@ class _HolyArrsSettingsScreenState extends State<HolyArrsSettingsScreen> {
     } on HolyArrsException catch (e) {
       setState(() => _error = e.message);
     } catch (e) {
-      setState(() => _error = 'Could not reach HolyArrs: $e');
+      setState(() => _error = t.jellyfinPlus.holyarrs.couldNotReach(error: '$e'));
     } finally {
       if (mounted) setState(() => _busy = false);
     }
@@ -72,9 +73,9 @@ class _HolyArrsSettingsScreenState extends State<HolyArrsSettingsScreen> {
   Future<void> _disconnect(HolyArrsAccountProvider account) async {
     final confirmed = await showConfirmDialog(
       context,
-      title: 'Disconnect HolyArrs?',
-      message: 'Explore and requests go back to Seerr, if it is connected.',
-      confirmText: 'Disconnect',
+      title: t.jellyfinPlus.holyarrs.disconnectTitle,
+      message: t.jellyfinPlus.holyarrs.disconnectMessage,
+      confirmText: t.jellyfinPlus.holyarrs.disconnect,
       isDestructive: true,
     );
     if (confirmed) await account.disconnect();
@@ -99,12 +100,12 @@ class _HolyArrsSettingsScreenState extends State<HolyArrsSettingsScreen> {
       children: [
         ListTile(
           leading: const AppIcon(Symbols.account_circle_rounded, fill: 1),
-          title: Text('Connected as ${credentials.displayName ?? 'HolyArrs user'}'),
-          subtitle: const Text('Explore, badges and requests use HolyArrs'),
+          title: Text(t.jellyfinPlus.holyarrs.connectedAs(name: credentials.displayName ?? 'HolyArrs')),
+          subtitle: Text(t.jellyfinPlus.holyarrs.connectedDescription),
         ),
         ListTile(
           leading: const AppIcon(Symbols.dns_rounded, fill: 1),
-          title: const Text('Server'),
+          title: Text(t.jellyfinPlus.holyarrs.server),
           subtitle: Text(credentials.baseUrl),
         ),
       ],
@@ -118,7 +119,7 @@ class _HolyArrsSettingsScreenState extends State<HolyArrsSettingsScreen> {
         child: OutlinedButton.icon(
           onPressed: () => _disconnect(account),
           icon: const AppIcon(Symbols.link_off_rounded, fill: 1),
-          label: const Text('Disconnect'),
+          label: Text(t.jellyfinPlus.holyarrs.disconnect),
         ),
       ),
     ),
@@ -147,11 +148,7 @@ class _HolyArrsSettingsScreenState extends State<HolyArrsSettingsScreen> {
     }
 
     return [
-      Text(
-        'Use HolyArrs for Explore, availability badges and requests. '
-        'Requests are filed under the HolyArrs person you sign in as.',
-        style: theme.textTheme.bodyMedium,
-      ),
+      Text(t.jellyfinPlus.holyarrs.intro, style: theme.textTheme.bodyMedium),
       const SizedBox(height: 16),
       FocusableTextFormField(
         controller: _url,
@@ -159,17 +156,18 @@ class _HolyArrsSettingsScreenState extends State<HolyArrsSettingsScreen> {
         keyboardType: TextInputType.url,
         autocorrect: false,
         enableSuggestions: false,
-        decoration: const InputDecoration(
-          labelText: 'HolyArrs address',
+        decoration: InputDecoration(
+          labelText: t.jellyfinPlus.holyarrs.address,
+          hintText: t.jellyfinPlus.holyarrs.addressHint,
           prefixIcon: AppIcon(Symbols.link_rounded, fill: 1),
         ),
       ),
       const SizedBox(height: 16),
       Row(
         children: [
-          methodButton(_HolyArrsSignIn.apiKey, 'API key'),
-          methodButton(_HolyArrsSignIn.password, 'HolyArrs password'),
-          methodButton(_HolyArrsSignIn.jellyfin, 'Jellyfin'),
+          methodButton(_HolyArrsSignIn.apiKey, t.jellyfinPlus.holyarrs.apiKey),
+          methodButton(_HolyArrsSignIn.password, t.jellyfinPlus.holyarrs.password),
+          methodButton(_HolyArrsSignIn.jellyfin, t.jellyfinPlus.holyarrs.jellyfin),
         ],
       ),
       const SizedBox(height: 16),
@@ -180,7 +178,9 @@ class _HolyArrsSettingsScreenState extends State<HolyArrsSettingsScreen> {
           autocorrect: false,
           enableSuggestions: false,
           decoration: InputDecoration(
-            labelText: _method == _HolyArrsSignIn.jellyfin ? 'Jellyfin username' : 'HolyArrs username',
+            labelText: _method == _HolyArrsSignIn.jellyfin
+                ? t.jellyfinPlus.holyarrs.jellyfinUsername
+                : t.jellyfinPlus.holyarrs.holyarrsUsername,
             prefixIcon: const AppIcon(Symbols.person_rounded, fill: 1),
           ),
         ),
@@ -193,7 +193,9 @@ class _HolyArrsSettingsScreenState extends State<HolyArrsSettingsScreen> {
         autocorrect: false,
         enableSuggestions: false,
         decoration: InputDecoration(
-          labelText: _method == _HolyArrsSignIn.apiKey ? 'API key (HolyArrs → My account → API keys)' : 'Password',
+          labelText: _method == _HolyArrsSignIn.apiKey
+              ? t.jellyfinPlus.holyarrs.apiKeyField
+              : t.jellyfinPlus.holyarrs.passwordField,
           prefixIcon: AppIcon(_method == _HolyArrsSignIn.apiKey ? Symbols.key_rounded : Symbols.lock_rounded, fill: 1),
         ),
       ),
@@ -204,7 +206,7 @@ class _HolyArrsSettingsScreenState extends State<HolyArrsSettingsScreen> {
         child: FilledButton.icon(
           onPressed: _busy ? null : () => _connect(account),
           icon: _busy ? const LoadingIndicatorBox() : const AppIcon(Symbols.login_rounded, fill: 1),
-          label: const Text('Connect'),
+          label: Text(t.jellyfinPlus.holyarrs.connect),
         ),
       ),
       if (_error != null) ...[

@@ -6,20 +6,26 @@ import '../media/media_kind.dart';
 /// kind and one or more TMDB genres (a Sleep library exploring documentary
 /// shows, say). Saved per library next to its row settings.
 class LibraryExploreFocus {
-  const LibraryExploreFocus({required this.kind, required this.genres});
+  const LibraryExploreFocus({required this.kind, required this.genres, this.anime = false});
+
+  /// An anime library: explores AniList / MyAnimeList (genres unused).
+  const LibraryExploreFocus.anime() : kind = MediaKind.show, genres = const [], anime = true;
 
   final MediaKind kind;
   final List<int> genres;
+  final bool anime;
 
-  bool get isEmpty => genres.isEmpty;
+  bool get isEmpty => !anime && genres.isEmpty;
 
-  String encode() => jsonEncode({'kind': kind == MediaKind.movie ? 'movie' : 'show', 'genres': genres});
+  String encode() =>
+      jsonEncode({'kind': kind == MediaKind.movie ? 'movie' : 'show', 'genres': genres, if (anime) 'anime': true});
 
   static LibraryExploreFocus? parse(String? saved) {
     if (saved == null || saved.isEmpty) return null;
     try {
       final value = jsonDecode(saved);
       if (value is! Map) return null;
+      if (value['anime'] == true) return const LibraryExploreFocus.anime();
       final kind = value['kind'] == 'movie' ? MediaKind.movie : MediaKind.show;
       final genres = [
         for (final g in (value['genres'] as List? ?? const []))

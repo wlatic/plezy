@@ -804,6 +804,26 @@ class SettingsService extends BaseSharedPreferencesService {
   static const resumeMusicOnLaunch = BoolPref('resume_music_on_launch', defaultValue: true);
   static const autoPlayNextEpisode = BoolPref('auto_play_next_episode', defaultValue: true);
 
+  /// What's next card while a film's or last episode's end credits play.
+  static const whatsNextCard = BoolPref('whats_next_card', defaultValue: true);
+
+  /// The card waits until this many seconds are left even when the credits
+  /// marker starts earlier (markers can begin during the last scene). 0 shows
+  /// it at the marker.
+  static const whatsNextLeadSeconds = IntPref('whats_next_lead_seconds', defaultValue: 120);
+
+  /// How many suggestions the card offers.
+  static const whatsNextCount = IntPref('whats_next_count', defaultValue: 6);
+
+  /// Offer titles not in the library (Download) beside library titles.
+  static const whatsNextIncludeDownloads = BoolPref('whats_next_include_downloads', defaultValue: true);
+
+  /// The home Upcoming Movies row adds requestable upcoming films via Seerr.
+  static const requestableUpcoming = BoolPref('requestable_upcoming', defaultValue: true);
+
+  /// Request badges read "Waiting" instead of Seerr's own wording.
+  static const waitingRequestBadge = BoolPref('waiting_request_badge');
+
   /// Shuffled video queues start every episode at 0:00 instead of resuming
   /// from the server-side view offset (#2303). Off preserves resume behavior.
   static const shuffleStartsFromBeginning = BoolPref('shuffle_starts_from_beginning');
@@ -1526,6 +1546,12 @@ class SettingsService extends BaseSharedPreferencesService {
     musicVolume,
     resumeMusicOnLaunch,
     autoPlayNextEpisode,
+    whatsNextCard,
+    whatsNextLeadSeconds,
+    whatsNextCount,
+    whatsNextIncludeDownloads,
+    requestableUpcoming,
+    waitingRequestBadge,
     playNextCountdown,
     shuffleStartsFromBeginning,
     gestureBrightnessSwipe,

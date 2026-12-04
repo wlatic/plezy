@@ -1,3 +1,4 @@
+import '../../../i18n/strings.g.dart';
 import 'dart:async';
 
 import 'package:flutter/material.dart';
@@ -65,13 +66,16 @@ class _LibraryExploreTabState extends BaseLibraryTabState<MediaHub, LibraryExplo
   IconData get emptyIcon => Symbols.explore_rounded;
 
   @override
-  String get emptyMessage =>
-      'Connect HolyArrs or Seerr (or AniList for anime) in Settings to explore titles you do not have yet.';
+  String get emptyMessage => t.jellyfinPlus.exploreEmpty;
 
   @override
   String get errorContext => 'Explore';
 
-  bool get _isAnime => widget.library.kind == MediaKind.show && widget.library.title.toLowerCase().contains('anime');
+  /// Set by the library's What to explore choice; until one is saved, a TV
+  /// library with "anime" in its name is taken as anime.
+  bool? _animeSetting;
+  bool get _isAnime =>
+      _animeSetting ?? (widget.library.kind == MediaKind.show && widget.library.title.toLowerCase().contains('anime'));
 
   /// The source this library explores: an anime library prefers AniList,
   /// then MyAnimeList; everything falls back to Seerr.
@@ -97,7 +101,8 @@ class _LibraryExploreTabState extends BaseLibraryTabState<MediaHub, LibraryExplo
     final focus = serverClient is LibraryRowSettingsClient
         ? await (serverClient as LibraryRowSettingsClient).fetchLibraryExploreFocus(widget.library.id)
         : null;
-    if (focus != null && mounted) return _focusedRows(sources, focus);
+    _animeSetting = focus?.anime;
+    if (focus != null && !focus.anime && mounted) return _focusedRows(sources, focus);
     // HolyArrs's own Explore rows, already split into movies and shows.
     final holyarrs = sources.holyarrsSource;
     final holyarrsHubs = holyarrs == null || _isAnime
@@ -163,7 +168,7 @@ class _LibraryExploreTabState extends BaseLibraryTabState<MediaHub, LibraryExplo
     if (source is SeerrCatalogSource && (kind == MediaKind.movie || kind == MediaKind.show)) {
       try {
         final page = await source.fetchTopRated(kind);
-        hubs.add(hub('toprated', 'Top Rated of All Time', page.items));
+        hubs.add(hub('toprated', t.jellyfinPlus.topRatedAllTime, page.items));
       } catch (e) {
         appLogger.w('Library explore: Seerr top rated failed', error: e);
       }
@@ -215,7 +220,11 @@ class _LibraryExploreTabState extends BaseLibraryTabState<MediaHub, LibraryExplo
     return [
       for (var i = 0; i < focus.genres.length; i++)
         if (pages[i] case final CatalogPage page when page.items.isNotEmpty)
-          hub('genre.${focus.genres[i]}', 'Popular ${names[focus.genres[i]] ?? ''}'.trim(), page.items),
+          hub(
+            'genre.${focus.genres[i]}',
+            t.jellyfinPlus.popularGenre(genre: names[focus.genres[i]] ?? '').trim(),
+            page.items,
+          ),
     ];
   }
 

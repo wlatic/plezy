@@ -95,6 +95,7 @@ class Translations with BaseTranslations<AppLocale, Translations> {
 	late final Translations$services$en services = Translations$services$en.internal(_root);
 	late final Translations$addServer$en addServer = Translations$addServer$en.internal(_root);
 	late final Translations$deepLinks$en deepLinks = Translations$deepLinks$en.internal(_root);
+	late final Translations$jellyfinPlus$en jellyfinPlus = Translations$jellyfinPlus$en.internal(_root);
 }
 
 // Path: app
@@ -6176,6 +6177,195 @@ class Translations$deepLinks$en {
 	String get copied => 'Link copied';
 }
 
+// Path: jellyfinPlus
+class Translations$jellyfinPlus$en {
+	Translations$jellyfinPlus$en.internal(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// en: 'Discovery & What's next'
+	String get settingsTitle => 'Discovery & What\'s next';
+
+	/// en: 'End-credits suggestions, upcoming films and request badges'
+	String get settingsDescription => 'End-credits suggestions, upcoming films and request badges';
+
+	/// en: 'What's next during end credits'
+	String get whatsNextCard => 'What\'s next during end credits';
+
+	/// en: 'A What's next button while a film's or a last episode's end credits play'
+	String get whatsNextCardDescription => 'A What\'s next button while a film\'s or a last episode\'s end credits play';
+
+	/// en: 'Show it when'
+	String get whatsNextLead => 'Show it when';
+
+	/// en: 'The credits start (Intro Skipper)'
+	String get whatsNextLeadMarker => 'The credits start (Intro Skipper)';
+
+	/// en: 'Credits have started and ${n} seconds are left'
+	String whatsNextLeadSeconds({required Object n}) => 'Credits have started and ${n} seconds are left';
+
+	/// en: 'Suggestions on the card'
+	String get whatsNextCount => 'Suggestions on the card';
+
+	/// en: 'Include titles not in the library'
+	String get whatsNextIncludeDownloads => 'Include titles not in the library';
+
+	/// en: 'Shown separately, marked Download; they open the request page'
+	String get whatsNextIncludeDownloadsDescription => 'Shown separately, marked Download; they open the request page';
+
+	/// en: 'Requestable Upcoming Movies'
+	String get requestableUpcoming => 'Requestable Upcoming Movies';
+
+	/// en: 'Upcoming Movies on Home also lists films you can request (needs Seerr)'
+	String get requestableUpcomingDescription => 'Upcoming Movies on Home also lists films you can request (needs Seerr)';
+
+	/// en: 'Show requested titles as Waiting'
+	String get waitingBadge => 'Show requested titles as Waiting';
+
+	/// en: 'Instead of Seerr's Requested / Processing'
+	String get waitingBadgeDescription => 'Instead of Seerr\'s Requested / Processing';
+
+	/// en: 'Waiting'
+	String get badgeWaiting => 'Waiting';
+
+	/// en: 'What's next'
+	String get whatsNextButton => 'What\'s next';
+
+	/// en: 'Finding something to watch next…'
+	String get findingSuggestions => 'Finding something to watch next…';
+
+	/// en: 'Watch now'
+	String get watchNow => 'Watch now';
+
+	/// en: 'Download'
+	String get download => 'Download';
+
+	/// en: 'Not in library'
+	String get notInLibrary => 'Not in library';
+
+	/// en: 'Not in your library — Download asks for it, it will not play yet'
+	String get notInLibraryDetail => 'Not in your library — Download asks for it, it will not play yet';
+
+	/// en: 'In your library — plays now'
+	String get inLibraryDetail => 'In your library — plays now';
+
+	/// en: 'Nothing like this to suggest yet.'
+	String get nothingToSuggest => 'Nothing like this to suggest yet.';
+
+	/// en: 'Watch now — in your library'
+	String get watchNowGroup => 'Watch now — in your library';
+
+	/// en: 'Download — not in your library'
+	String get downloadGroup => 'Download — not in your library';
+
+	/// en: 'Download — not in your library yet'
+	String get downloadGroupPage => 'Download — not in your library yet';
+
+	/// en: 'Watch credits'
+	String get watchCredits => 'Watch credits';
+
+	/// en: 'More suggestions'
+	String get moreSuggestions => 'More suggestions';
+
+	/// en: 'You finished ${title}'
+	String youFinished({required Object title}) => 'You finished ${title}';
+
+	/// en: 'Watch next'
+	String get watchNext => 'Watch next';
+
+	/// en: 'Play'
+	String get play => 'Play';
+
+	/// en: 'Open'
+	String get open => 'Open';
+
+	/// en: 'Customize rows'
+	String get customizeRows => 'Customize rows';
+
+	/// en: 'What to explore'
+	String get whatToExplore => 'What to explore';
+
+	/// en: 'Could not save the row settings'
+	String get couldNotSaveRows => 'Could not save the row settings';
+
+	/// en: 'Could not save what to explore'
+	String get couldNotSaveExplore => 'Could not save what to explore';
+
+	/// en: '${library} rows'
+	String libraryRowsTitle({required Object library}) => '${library} rows';
+
+	/// en: 'Hide row'
+	String get hideRow => 'Hide row';
+
+	/// en: 'Show row'
+	String get showRow => 'Show row';
+
+	/// en: 'Hidden'
+	String get hidden => 'Hidden';
+
+	/// en: 'A tab beside Recommended, not a row'
+	String get exploreTabNote => 'A tab beside Recommended, not a row';
+
+	/// en: 'Hidden · a tab, not a row'
+	String get exploreTabHiddenNote => 'Hidden · a tab, not a row';
+
+	/// en: 'What should ${library} explore?'
+	String exploreQuestion({required Object library}) => 'What should ${library} explore?';
+
+	/// en: 'Explore shows titles from these genres that you do not have yet, instead of the usual picks.'
+	String get exploreExplain => 'Explore shows titles from these genres that you do not have yet, instead of the usual picks.';
+
+	/// en: 'Shows'
+	String get shows => 'Shows';
+
+	/// en: 'Movies'
+	String get movies => 'Movies';
+
+	/// en: 'Anime (AniList, MyAnimeList)'
+	String get animeSources => 'Anime (AniList, MyAnimeList)';
+
+	/// en: 'Use the usual picks'
+	String get usualPicks => 'Use the usual picks';
+
+	/// en: 'Connect HolyArrs or Seerr (or AniList for anime) in Settings to explore titles you do not have yet.'
+	String get exploreEmpty => 'Connect HolyArrs or Seerr (or AniList for anime) in Settings to explore titles you do not have yet.';
+
+	/// en: 'Top Rated of All Time'
+	String get topRatedAllTime => 'Top Rated of All Time';
+
+	/// en: 'Popular ${genre}'
+	String popularGenre({required Object genre}) => 'Popular ${genre}';
+
+	/// en: 'Top 10 on ${service}'
+	String topTenOn({required Object service}) => 'Top 10 on ${service}';
+
+	/// en: 'Discover Movies'
+	String get discoverMovies => 'Discover Movies';
+
+	/// en: 'Discover Shows'
+	String get discoverShows => 'Discover Shows';
+
+	/// en: 'Icon'
+	String get icon => 'Icon';
+
+	/// en: '${library} icon'
+	String iconTitle({required Object library}) => '${library} icon';
+
+	/// en: 'Starting icon'
+	String get startingIcon => 'Starting icon';
+
+	/// en: 'No icon (name only)'
+	String get noIcon => 'No icon (name only)';
+
+	/// en: 'Could not save the icon'
+	String get couldNotSaveIcon => 'Could not save the icon';
+
+	late final Translations$jellyfinPlus$rows$en rows = Translations$jellyfinPlus$rows$en.internal(_root);
+	late final Translations$jellyfinPlus$holyarrs$en holyarrs = Translations$jellyfinPlus$holyarrs$en.internal(_root);
+}
+
 // Path: appIcon.names
 class Translations$appIcon$names$en {
 	Translations$appIcon$names$en.internal(this._root);
@@ -8112,6 +8302,141 @@ class Translations$services$libraryFilter$en {
 
 	/// en: 'No libraries available'
 	String get noLibraries => 'No libraries available';
+}
+
+// Path: jellyfinPlus.rows
+class Translations$jellyfinPlus$rows$en {
+	Translations$jellyfinPlus$rows$en.internal(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// en: 'Continue Watching'
+	String get continueWatching => 'Continue Watching';
+
+	/// en: 'New Releases'
+	String get newReleases => 'New Releases';
+
+	/// en: 'Latest Shows'
+	String get latestShows => 'Latest Shows';
+
+	/// en: 'New Episodes'
+	String get newEpisodes => 'New Episodes';
+
+	/// en: 'Because You Watched'
+	String get because => 'Because You Watched';
+
+	/// en: 'Hidden Gems'
+	String get hiddenGems => 'Hidden Gems';
+
+	/// en: 'Unwatched Picks'
+	String get unwatchedPicks => 'Unwatched Picks';
+
+	/// en: 'Top Rated'
+	String get topRated => 'Top Rated';
+
+	/// en: 'Finish the Collection'
+	String get finishCollection => 'Finish the Collection';
+
+	/// en: 'Explore row'
+	String get exploreRow => 'Explore row';
+
+	/// en: 'Recently Added'
+	String get recentlyAdded => 'Recently Added';
+
+	/// en: 'Explore tab'
+	String get exploreTab => 'Explore tab';
+}
+
+// Path: jellyfinPlus.holyarrs
+class Translations$jellyfinPlus$holyarrs$en {
+	Translations$jellyfinPlus$holyarrs$en.internal(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// en: 'Could not reach HolyArrs: ${error}'
+	String couldNotReach({required Object error}) => 'Could not reach HolyArrs: ${error}';
+
+	/// en: 'Disconnect HolyArrs?'
+	String get disconnectTitle => 'Disconnect HolyArrs?';
+
+	/// en: 'Explore and requests go back to Seerr, if it is connected.'
+	String get disconnectMessage => 'Explore and requests go back to Seerr, if it is connected.';
+
+	/// en: 'Disconnect'
+	String get disconnect => 'Disconnect';
+
+	/// en: 'Connected as ${name}'
+	String connectedAs({required Object name}) => 'Connected as ${name}';
+
+	/// en: 'Explore, badges and requests use HolyArrs'
+	String get connectedDescription => 'Explore, badges and requests use HolyArrs';
+
+	/// en: 'Server'
+	String get server => 'Server';
+
+	/// en: 'Connect'
+	String get connect => 'Connect';
+
+	/// en: 'Use HolyArrs for Explore, availability badges and requests. Requests are filed under the HolyArrs person you sign in as.'
+	String get intro => 'Use HolyArrs for Explore, availability badges and requests. Requests are filed under the HolyArrs person you sign in as.';
+
+	/// en: 'HolyArrs address'
+	String get address => 'HolyArrs address';
+
+	/// en: 'http://holyarrs:6262'
+	String get addressHint => 'http://holyarrs:6262';
+
+	/// en: 'API key'
+	String get apiKey => 'API key';
+
+	/// en: 'HolyArrs password'
+	String get password => 'HolyArrs password';
+
+	/// en: 'Jellyfin'
+	String get jellyfin => 'Jellyfin';
+
+	/// en: 'Jellyfin username'
+	String get jellyfinUsername => 'Jellyfin username';
+
+	/// en: 'HolyArrs username'
+	String get holyarrsUsername => 'HolyArrs username';
+
+	/// en: 'API key (HolyArrs → My account → API keys)'
+	String get apiKeyField => 'API key (HolyArrs → My account → API keys)';
+
+	/// en: 'Password'
+	String get passwordField => 'Password';
+
+	/// en: 'Requested ${title}. It is waiting for approval in HolyArrs.'
+	String requested({required Object title}) => 'Requested ${title}. It is waiting for approval in HolyArrs.';
+
+	/// en: 'No weekly limit'
+	String get noWeeklyLimit => 'No weekly limit';
+
+	/// en: 'Requests are switched off in HolyArrs right now.'
+	String get requestsOff => 'Requests are switched off in HolyArrs right now.';
+
+	/// en: 'Request ${title}'
+	String requestTitle({required Object title}) => 'Request ${title}';
+
+	/// en: 'Whole show'
+	String get wholeShow => 'Whole show';
+
+	/// en: 'New seasons only'
+	String get newSeasonsOnly => 'New seasons only';
+
+	/// en: 'Seasons and episodes that air from now on'
+	String get newSeasonsOnlyDescription => 'Seasons and episodes that air from now on';
+
+	/// en: 'Cancel'
+	String get cancel => 'Cancel';
+
+	/// en: 'Request'
+	String get request => 'Request';
 }
 
 /// The flat map containing all translations for locale <en>.
@@ -10460,6 +10785,104 @@ extension on Translations {
 			'deepLinks.openAsProfile' => ({required Object name}) => 'Open as ${name}',
 			'deepLinks.copy' => 'Copy',
 			'deepLinks.copied' => 'Link copied',
+			'jellyfinPlus.settingsTitle' => 'Discovery & What\'s next',
+			'jellyfinPlus.settingsDescription' => 'End-credits suggestions, upcoming films and request badges',
+			'jellyfinPlus.whatsNextCard' => 'What\'s next during end credits',
+			'jellyfinPlus.whatsNextCardDescription' => 'A What\'s next button while a film\'s or a last episode\'s end credits play',
+			'jellyfinPlus.whatsNextLead' => 'Show it when',
+			'jellyfinPlus.whatsNextLeadMarker' => 'The credits start (Intro Skipper)',
+			'jellyfinPlus.whatsNextLeadSeconds' => ({required Object n}) => 'Credits have started and ${n} seconds are left',
+			'jellyfinPlus.whatsNextCount' => 'Suggestions on the card',
+			'jellyfinPlus.whatsNextIncludeDownloads' => 'Include titles not in the library',
+			'jellyfinPlus.whatsNextIncludeDownloadsDescription' => 'Shown separately, marked Download; they open the request page',
+			'jellyfinPlus.requestableUpcoming' => 'Requestable Upcoming Movies',
+			'jellyfinPlus.requestableUpcomingDescription' => 'Upcoming Movies on Home also lists films you can request (needs Seerr)',
+			'jellyfinPlus.waitingBadge' => 'Show requested titles as Waiting',
+			'jellyfinPlus.waitingBadgeDescription' => 'Instead of Seerr\'s Requested / Processing',
+			'jellyfinPlus.badgeWaiting' => 'Waiting',
+			'jellyfinPlus.whatsNextButton' => 'What\'s next',
+			'jellyfinPlus.findingSuggestions' => 'Finding something to watch next…',
+			'jellyfinPlus.watchNow' => 'Watch now',
+			'jellyfinPlus.download' => 'Download',
+			'jellyfinPlus.notInLibrary' => 'Not in library',
+			'jellyfinPlus.notInLibraryDetail' => 'Not in your library — Download asks for it, it will not play yet',
+			'jellyfinPlus.inLibraryDetail' => 'In your library — plays now',
+			'jellyfinPlus.nothingToSuggest' => 'Nothing like this to suggest yet.',
+			'jellyfinPlus.watchNowGroup' => 'Watch now — in your library',
+			'jellyfinPlus.downloadGroup' => 'Download — not in your library',
+			'jellyfinPlus.downloadGroupPage' => 'Download — not in your library yet',
+			'jellyfinPlus.watchCredits' => 'Watch credits',
+			'jellyfinPlus.moreSuggestions' => 'More suggestions',
+			'jellyfinPlus.youFinished' => ({required Object title}) => 'You finished ${title}',
+			'jellyfinPlus.watchNext' => 'Watch next',
+			'jellyfinPlus.play' => 'Play',
+			'jellyfinPlus.open' => 'Open',
+			'jellyfinPlus.customizeRows' => 'Customize rows',
+			'jellyfinPlus.whatToExplore' => 'What to explore',
+			'jellyfinPlus.couldNotSaveRows' => 'Could not save the row settings',
+			'jellyfinPlus.couldNotSaveExplore' => 'Could not save what to explore',
+			'jellyfinPlus.libraryRowsTitle' => ({required Object library}) => '${library} rows',
+			'jellyfinPlus.hideRow' => 'Hide row',
+			'jellyfinPlus.showRow' => 'Show row',
+			'jellyfinPlus.hidden' => 'Hidden',
+			'jellyfinPlus.exploreTabNote' => 'A tab beside Recommended, not a row',
+			'jellyfinPlus.exploreTabHiddenNote' => 'Hidden · a tab, not a row',
+			'jellyfinPlus.exploreQuestion' => ({required Object library}) => 'What should ${library} explore?',
+			'jellyfinPlus.exploreExplain' => 'Explore shows titles from these genres that you do not have yet, instead of the usual picks.',
+			'jellyfinPlus.shows' => 'Shows',
+			'jellyfinPlus.movies' => 'Movies',
+			'jellyfinPlus.animeSources' => 'Anime (AniList, MyAnimeList)',
+			'jellyfinPlus.usualPicks' => 'Use the usual picks',
+			'jellyfinPlus.exploreEmpty' => 'Connect HolyArrs or Seerr (or AniList for anime) in Settings to explore titles you do not have yet.',
+			'jellyfinPlus.topRatedAllTime' => 'Top Rated of All Time',
+			'jellyfinPlus.popularGenre' => ({required Object genre}) => 'Popular ${genre}',
+			'jellyfinPlus.topTenOn' => ({required Object service}) => 'Top 10 on ${service}',
+			'jellyfinPlus.discoverMovies' => 'Discover Movies',
+			'jellyfinPlus.discoverShows' => 'Discover Shows',
+			'jellyfinPlus.icon' => 'Icon',
+			'jellyfinPlus.iconTitle' => ({required Object library}) => '${library} icon',
+			'jellyfinPlus.startingIcon' => 'Starting icon',
+			'jellyfinPlus.noIcon' => 'No icon (name only)',
+			'jellyfinPlus.couldNotSaveIcon' => 'Could not save the icon',
+			'jellyfinPlus.rows.continueWatching' => 'Continue Watching',
+			'jellyfinPlus.rows.newReleases' => 'New Releases',
+			'jellyfinPlus.rows.latestShows' => 'Latest Shows',
+			'jellyfinPlus.rows.newEpisodes' => 'New Episodes',
+			'jellyfinPlus.rows.because' => 'Because You Watched',
+			'jellyfinPlus.rows.hiddenGems' => 'Hidden Gems',
+			'jellyfinPlus.rows.unwatchedPicks' => 'Unwatched Picks',
+			'jellyfinPlus.rows.topRated' => 'Top Rated',
+			'jellyfinPlus.rows.finishCollection' => 'Finish the Collection',
+			'jellyfinPlus.rows.exploreRow' => 'Explore row',
+			'jellyfinPlus.rows.recentlyAdded' => 'Recently Added',
+			'jellyfinPlus.rows.exploreTab' => 'Explore tab',
+			'jellyfinPlus.holyarrs.couldNotReach' => ({required Object error}) => 'Could not reach HolyArrs: ${error}',
+			'jellyfinPlus.holyarrs.disconnectTitle' => 'Disconnect HolyArrs?',
+			'jellyfinPlus.holyarrs.disconnectMessage' => 'Explore and requests go back to Seerr, if it is connected.',
+			'jellyfinPlus.holyarrs.disconnect' => 'Disconnect',
+			'jellyfinPlus.holyarrs.connectedAs' => ({required Object name}) => 'Connected as ${name}',
+			'jellyfinPlus.holyarrs.connectedDescription' => 'Explore, badges and requests use HolyArrs',
+			'jellyfinPlus.holyarrs.server' => 'Server',
+			'jellyfinPlus.holyarrs.connect' => 'Connect',
+			'jellyfinPlus.holyarrs.intro' => 'Use HolyArrs for Explore, availability badges and requests. Requests are filed under the HolyArrs person you sign in as.',
+			'jellyfinPlus.holyarrs.address' => 'HolyArrs address',
+			'jellyfinPlus.holyarrs.addressHint' => 'http://holyarrs:6262',
+			'jellyfinPlus.holyarrs.apiKey' => 'API key',
+			'jellyfinPlus.holyarrs.password' => 'HolyArrs password',
+			'jellyfinPlus.holyarrs.jellyfin' => 'Jellyfin',
+			'jellyfinPlus.holyarrs.jellyfinUsername' => 'Jellyfin username',
+			'jellyfinPlus.holyarrs.holyarrsUsername' => 'HolyArrs username',
+			'jellyfinPlus.holyarrs.apiKeyField' => 'API key (HolyArrs → My account → API keys)',
+			'jellyfinPlus.holyarrs.passwordField' => 'Password',
+			'jellyfinPlus.holyarrs.requested' => ({required Object title}) => 'Requested ${title}. It is waiting for approval in HolyArrs.',
+			'jellyfinPlus.holyarrs.noWeeklyLimit' => 'No weekly limit',
+			'jellyfinPlus.holyarrs.requestsOff' => 'Requests are switched off in HolyArrs right now.',
+			'jellyfinPlus.holyarrs.requestTitle' => ({required Object title}) => 'Request ${title}',
+			'jellyfinPlus.holyarrs.wholeShow' => 'Whole show',
+			'jellyfinPlus.holyarrs.newSeasonsOnly' => 'New seasons only',
+			'jellyfinPlus.holyarrs.newSeasonsOnlyDescription' => 'Seasons and episodes that air from now on',
+			'jellyfinPlus.holyarrs.cancel' => 'Cancel',
+			'jellyfinPlus.holyarrs.request' => 'Request',
 			_ => null,
 		};
 	}

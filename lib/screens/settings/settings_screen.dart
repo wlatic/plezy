@@ -61,6 +61,7 @@ import 'logs_screen.dart';
 import 'playback_settings_screen.dart';
 import '../profile/profile_switch_screen.dart';
 import 'services_settings_screen.dart';
+import 'discovery_settings_screen.dart';
 import 'settings_utils.dart';
 import 'supporter_settings_tile.dart';
 import 'tracker_service_info.dart';
@@ -222,6 +223,7 @@ class _SettingsScreenState extends State<SettingsScreen> with FocusableTab, Moun
                       _buildPlaybackTile(),
                       if (hasLibraries) _buildManageLibrariesTile(sheetContext),
                       _buildServicesTile(),
+                      _buildDiscoveryTile(),
                     ],
                   ),
 
@@ -347,6 +349,13 @@ class _SettingsScreenState extends State<SettingsScreen> with FocusableTab, Moun
       },
     );
   }
+
+  Widget _buildDiscoveryTile() => SettingNavigationTile(
+    icon: Symbols.explore_rounded,
+    title: t.jellyfinPlus.settingsTitle,
+    subtitle: t.jellyfinPlus.settingsDescription,
+    destinationBuilder: (_) => const DiscoverySettingsScreen(),
+  );
 
   Widget _buildConnectionsSection(BuildContext context) {
     final active = context.select<ActiveProfileProvider, Profile?>((p) => p.active);

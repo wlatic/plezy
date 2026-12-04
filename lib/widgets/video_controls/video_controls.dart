@@ -624,6 +624,10 @@ class PlexVideoControls extends StatefulWidget {
   /// for them, in which case no Skip Credits button appears.
   final bool Function()? onEndCreditsStarted;
 
+  /// [onEndCreditsStarted] waits until this much of the item is left, even
+  /// when the credits marker starts earlier. Zero offers it at the marker.
+  final Duration endCreditsLead;
+
   /// Whether the user can control playback (false in host-only mode for non-host).
   final bool canControl;
 
@@ -747,6 +751,7 @@ class PlexVideoControls extends StatefulWidget {
     this.onBack,
     this.onReachedEnd,
     this.onEndCreditsStarted,
+    this.endCreditsLead = Duration.zero,
     this.canControl = true,
     required this.canNavigateMediaItems,
     this.hasFirstFrame,

@@ -7,6 +7,7 @@ import '../models/catalog/catalog_metadata.dart';
 import '../utils/app_logger.dart';
 import 'catalog/catalog_source.dart';
 import 'catalog/seerr_catalog_source.dart';
+import 'settings_service.dart';
 
 /// Turns the home Upcoming Movies row (films Radarr is waiting for, from
 /// the Home Screen Sections plugin) into one you can act on, through Seerr:
@@ -90,6 +91,7 @@ abstract final class UpcomingMoviesRow {
   static SeerrCatalogSource? Function()? seerrSource;
 
   static Future<List<MediaHub>> enrichAll(List<MediaHub> hubs) async {
+    if (!(SettingsService.instanceOrNull?.read(SettingsService.requestableUpcoming) ?? true)) return hubs;
     final seerr = seerrSource?.call();
     if (seerr == null || !hubs.any(isUpcomingMovies)) return hubs;
     return Future.wait([for (final hub in hubs) isUpcomingMovies(hub) ? enrich(hub, seerr) : Future.value(hub)]);

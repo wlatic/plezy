@@ -1,3 +1,4 @@
+import '../i18n/strings.g.dart';
 import 'dart:async';
 
 import 'package:flutter/material.dart';
@@ -37,12 +38,17 @@ Future<bool> showLibraryRowsSheet(
       await client.saveLibraryRowSettings(library.id, updated);
     } catch (e, st) {
       appLogger.w('Saving library rows failed', error: e, stackTrace: st);
-      if (context.mounted) showErrorSnackBar(context, 'Could not save the row settings');
+      if (context.mounted) showErrorSnackBar(context, t.jellyfinPlus.couldNotSaveRows);
     }
   }
 
-  Widget build({required bool isDialog}) =>
-      _LibraryRowsSheet(title: '${library.title} rows', kind: kind, initial: rows, isDialog: isDialog, onChanged: save);
+  Widget build({required bool isDialog}) => _LibraryRowsSheet(
+    title: t.jellyfinPlus.libraryRowsTitle(library: library.title),
+    kind: kind,
+    initial: rows,
+    isDialog: isDialog,
+    onChanged: save,
+  );
 
   if (PlatformDetector.isTV()) {
     await showScopedDialog<void>(context: context, builder: (context) => build(isDialog: true));
@@ -207,10 +213,10 @@ class _LibraryRowsSheetState extends State<_LibraryRowsSheet>
         ),
         title: Text(LibraryRows.title(row.id, widget.kind)),
         subtitle: row.id == LibraryRows.exploreTab
-            ? Text(row.enabled ? 'A tab beside Recommended, not a row' : 'Hidden · a tab, not a row')
+            ? Text(row.enabled ? t.jellyfinPlus.exploreTabNote : t.jellyfinPlus.exploreTabHiddenNote)
             : row.enabled
             ? null
-            : const Text('Hidden'),
+            : Text(t.jellyfinPlus.hidden),
         trailing: Container(
           decoration: FocusTheme.focusBackgroundDecoration(
             context,
@@ -219,7 +225,7 @@ class _LibraryRowsSheetState extends State<_LibraryRowsSheet>
           ),
           child: IconButton(
             icon: AppIcon(row.enabled ? Symbols.visibility_rounded : Symbols.visibility_off_rounded, fill: 1),
-            tooltip: row.enabled ? 'Hide row' : 'Show row',
+            tooltip: row.enabled ? t.jellyfinPlus.hideRow : t.jellyfinPlus.showRow,
             onPressed: () => _toggle(index),
           ),
         ),

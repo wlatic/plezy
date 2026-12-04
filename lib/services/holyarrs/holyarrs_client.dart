@@ -1,3 +1,4 @@
+import '../../i18n/strings.g.dart';
 import 'dart:convert';
 
 import 'package:http/http.dart' as http;
@@ -279,7 +280,7 @@ class HolyArrsClient {
         if (service is Map && service['key'] is String && service['name'] is String)
           HolyArrsRow(
             id: 'top:${service['key']}',
-            title: 'Top 10 on ${service['name']}',
+            title: t.jellyfinPlus.topTenOn(service: '${service['name']}'),
             items: [
               for (final item in (service['items'] as List? ?? const []))
                 if (HolyArrsTitle.fromJson(item) case final HolyArrsTitle title) title,

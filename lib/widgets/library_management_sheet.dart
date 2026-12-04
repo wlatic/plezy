@@ -353,18 +353,18 @@ class _LibraryManagementSheetState extends State<_LibraryManagementSheet>
     OverlaySheetController.pushAdaptive<String>(
       outerContext,
       builder: (context) => AppMenuSheet<String>(
-        title: '${library.title} icon',
+        title: t.jellyfinPlus.iconTitle(library: library.title),
         entries: [
           AppMenuItem<String>(
             value: startingValue,
             icon: LibraryIcons.defaultFor(library),
-            label: 'Starting icon',
+            label: t.jellyfinPlus.startingIcon,
             selected: saved == null,
           ),
           AppMenuItem<String>(
             value: LibraryIcons.none,
             icon: Symbols.text_fields_rounded,
-            label: 'No icon (name only)',
+            label: t.jellyfinPlus.noIcon,
             selected: saved == LibraryIcons.none,
           ),
           for (final choice in LibraryIcons.choices)
@@ -375,7 +375,7 @@ class _LibraryManagementSheetState extends State<_LibraryManagementSheet>
             await icons.setIcon(library, value == startingValue ? null : value);
           } catch (e) {
             appLogger.w('Library icon not saved', error: e);
-            if (outerContext.mounted) showErrorSnackBar(outerContext, 'Could not save the icon');
+            if (outerContext.mounted) showErrorSnackBar(outerContext, t.jellyfinPlus.couldNotSaveIcon);
           }
         },
       ),
@@ -447,7 +447,7 @@ class _LibraryManagementSheetState extends State<_LibraryManagementSheet>
         title: library.title,
         entries: [
           if (_canPickIcon(library))
-            const AppMenuItem<String>(value: _iconAction, icon: Symbols.interests_rounded, label: 'Icon'),
+            AppMenuItem<String>(value: _iconAction, icon: Symbols.interests_rounded, label: t.jellyfinPlus.icon),
           for (final item in menuItems)
             AppMenuItem<String>(value: item.value, icon: item.icon, label: item.label, destructive: item.isDestructive),
         ],
