@@ -619,6 +619,11 @@ class PlexVideoControls extends StatefulWidget {
   /// left to end (a Watch Together room already at its end).
   final void Function({required bool skipAutoPlayCountdown})? onReachedEnd;
 
+  /// Called once when credits that run to the end begin and nothing plays
+  /// after this item. Returns true when the parent shows its own end card
+  /// for them, in which case no Skip Credits button appears.
+  final bool Function()? onEndCreditsStarted;
+
   /// Whether the user can control playback (false in host-only mode for non-host).
   final bool canControl;
 
@@ -741,6 +746,7 @@ class PlexVideoControls extends StatefulWidget {
     this.onSeekCompleted,
     this.onBack,
     this.onReachedEnd,
+    this.onEndCreditsStarted,
     this.canControl = true,
     required this.canNavigateMediaItems,
     this.hasFirstFrame,
@@ -869,6 +875,11 @@ class _PlexVideoControlsState extends State<PlexVideoControls>
   int _hiddenSeekRepeatCount = 0;
   // Current marker state
   MediaMarker? _currentMarker;
+
+  /// The end-credits marker already offered to [PlexVideoControls.onEndCreditsStarted],
+  /// and whether the parent took it over (then it never shows as a marker).
+  MediaMarker? _endCreditsOffered;
+  bool _endCreditsTakenOver = false;
 
   /// Latched for the whole Back press; see [_handleLocalPlayerNavigationKeyEvent].
   bool _skipMarkerOwnsBackPress = false;

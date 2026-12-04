@@ -120,6 +120,7 @@ import 'video_player/tv_background_suspend_policy.dart';
 import 'video_player/tv_background_suspend_state.dart';
 import 'video_player/visual_effects_controller.dart';
 import 'video_player/widgets/player_prompt_overlays.dart';
+import 'video_player/widgets/end_card_overlay.dart';
 import '../widgets/overlay_sheet.dart';
 import '../widgets/video_controls/player_chrome_controller.dart';
 import '../widgets/video_controls/video_controls.dart';
@@ -137,8 +138,12 @@ import '../watch_together/services/player_adapter.dart';
 import '../utils/error_message_utils.dart';
 
 import 'whats_next_screen.dart';
+import '../media/catalog_item_ref.dart';
+import '../media/media_kind.dart';
+import '../utils/media_navigation_helper.dart';
 part 'video_player/parts/companion_remote.dart';
 part 'video_player/parts/display_matching.dart';
+part 'video_player/parts/end_card.dart';
 part 'video_player/parts/episode_navigation.dart';
 part 'video_player/parts/episode_queue.dart';
 part 'video_player/parts/errors.dart';
@@ -911,6 +916,7 @@ class VideoPlayerScreenState extends State<VideoPlayerScreen>
   late final FocusNode _playNextConfirmFocusNode;
 
   bool _showStillWatchingPrompt = false;
+  final _endCard = _EndCardState();
   final ValueNotifier<int> _stillWatchingCountdown = ValueNotifier<int>(30);
   Timer? _stillWatchingTimer;
   late final FocusNode _stillWatchingPauseFocusNode;
@@ -1435,7 +1441,7 @@ class VideoPlayerScreenState extends State<VideoPlayerScreen>
 
     _playerNavigationCoordinator = PlayerNavigationCoordinator(
       chromeController: _chromeController,
-      isPromptOpen: () => _episode.showPlayNextDialog || _showStillWatchingPrompt,
+      isPromptOpen: () => _episode.showPlayNextDialog || _showStillWatchingPrompt || _endCard.expanded,
       dismissPrompt: _dismissPlaybackPromptForBack,
       backLeavesPrompt: () => _episode.showPlayNextDialog,
       isChromePresented: () =>
@@ -2545,6 +2551,7 @@ class VideoPlayerScreenState extends State<VideoPlayerScreen>
 
     _playNextCancelFocusNode.dispose();
     _playNextConfirmFocusNode.dispose();
+    _endCard.dispose();
 
     _stillWatchingPauseFocusNode.dispose();
     _stillWatchingContinueFocusNode.dispose();

@@ -30,6 +30,14 @@ extension _PlexVideoControlsMarkerMethods on _PlexVideoControlsState {
       }
     }
 
+    if (foundMarker != null && foundMarker.isCredits && _runsToEnd(foundMarker) && widget.onNext == null) {
+      if (_endCreditsOffered != foundMarker) {
+        _endCreditsOffered = foundMarker;
+        _endCreditsTakenOver = widget.onEndCreditsStarted?.call() ?? false;
+      }
+      if (_endCreditsTakenOver) foundMarker = null;
+    }
+
     if (foundMarker != _currentMarker && mounted) {
       _updateCurrentMarker(foundMarker);
     }

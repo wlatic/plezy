@@ -280,7 +280,7 @@ extension _VideoPlayerBuildMethods on VideoPlayerScreenState {
                     final sourceSubtitleSidecars = _sourceSubtitleSidecarsForControls();
                     final sourceSubtitleTracks = _sourceSubtitleTracksForControls();
 
-                    return Video(
+                    final video = Video(
                       player: player!,
                       hasFirstFrame: _firstFrame.uiReady,
                       controls: (context) => PlexVideoControls(
@@ -347,10 +347,39 @@ extension _VideoPlayerBuildMethods on VideoPlayerScreenState {
                             ? _visualEffects.toggleAmbientLighting
                             : null,
                         toastController: _toastController,
+                        onEndCreditsStarted: _onEndCreditsStarted,
+                      ),
+                    );
+                    // The end-credits card shrinks the picture to the top
+                    // right; the same tree either way, so the native video
+                    // surface follows the box instead of being rebuilt.
+                    final shrink = _endCard.expanded;
+                    return Align(
+                      alignment: Alignment.topRight,
+                      child: Padding(
+                        padding: EdgeInsets.all(shrink ? 32 : 0),
+                        child: SizedBox(
+                          width: shrink ? constraints.maxWidth * endCardVideoScale : constraints.maxWidth,
+                          height: shrink ? constraints.maxHeight * endCardVideoScale : constraints.maxHeight,
+                          child: video,
+                        ),
                       ),
                     );
                   },
                 ),
+              ),
+              VideoPlayerEndCardOverlay(
+                visible: _endCard.visible,
+                expanded: _endCard.expanded,
+                onOpen: _expandEndCard,
+                openFocus: _endCard.openFocus,
+                suggestions: _endCard.suggestions,
+                tileFocus: _endCard.tileFocus,
+                creditsFocus: _endCard.creditsFocus,
+                moreFocus: _endCard.moreFocus,
+                onSelect: (item) => unawaited(_playEndCardItem(item)),
+                onWatchCredits: _closeEndCard,
+                onMore: () => unawaited(_leaveForWhatsNext()),
               ),
               // Netflix-style auto-play overlay (hidden in PiP mode)
               VideoPlayerPlayNextOverlay(

@@ -145,6 +145,14 @@ extension _VideoPlayerPlaybackPromptMethods on VideoPlayerScreenState {
       // A film, or a show with nothing after this episode: leave the player
       // as before, then offer what to watch next (not in a Watch Together
       // room, where the room decides).
+      // The item ran out with the What's next button or suggestions up: they
+      // give way to the What's next page; nothing plays by itself.
+      if (_endCard.visible) {
+        _setPlayerState(() {
+          _endCard.visible = false;
+          _endCard.expanded = false;
+        });
+      }
       final finished = _currentMetadata;
       final navigator = Navigator.of(context);
       final whatsNext = WhatsNextScreen.appliesTo(finished) && _followedRoom() == null;
@@ -344,6 +352,10 @@ extension _VideoPlayerPlaybackPromptMethods on VideoPlayerScreenState {
   }
 
   void _dismissPlaybackPromptForBack() {
+    if (_endCard.expanded) {
+      _closeEndCard();
+      return;
+    }
     if (_episode.showPlayNextDialog) {
       _cancelAutoPlay();
       return;

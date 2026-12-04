@@ -65,47 +65,13 @@ class _WhatsNextScreenState extends State<WhatsNextScreen> {
   }
 
   Future<void> _load() async {
-    final client = context.tryGetMediaClientForServer(serverIdOrNull(_finished.serverId));
-    final targetId = _isEpisode ? _finished.grandparentId : _finished.id;
-    var items = const <MediaItem>[];
-    if (client != null && targetId != null) {
-      final tmdb = await MoreLikeThis.load(
-        sources: context.read<CatalogSourcesProvider?>(),
-        client: client,
-        itemId: targetId,
-        kind: _isEpisode ? MediaKind.show : MediaKind.movie,
-        title: _finishedTitle,
-        serverId: _finished.serverId,
-      );
-      if (tmdb != null) {
-        items = tmdb;
-      } else {
-        try {
-          final hubs = await client.fetchRelatedHubs(targetId, count: 20);
-          items = [for (final hub in hubs) ...hub.items];
-        } catch (e) {
-          appLogger.w("What's next: no similar titles", error: e);
-        }
-      }
-    }
+    final suggestions = await WhatsNextSuggestions.load(context, _finished);
     if (!mounted) return;
-    // Unwatched library titles first: those are the ones to play next.
-    final library = [
-      for (final item in items)
-        if (!item.isCatalogItem) item,
-    ];
-    library.sort((a, b) => (a.isWatched ? 1 : 0).compareTo(b.isWatched ? 1 : 0));
     setState(() {
       _loading = false;
-      _pick = library.where((item) => !item.isWatched).firstOrNull;
-      _fromLibrary = [
-        for (final item in library)
-          if (item != _pick) item,
-      ];
-      _toRequest = [
-        for (final item in items)
-          if (item.isCatalogItem) item,
-      ];
+      _pick = suggestions.pick;
+      _fromLibrary = suggestions.fromLibrary;
+      _toRequest = suggestions.toRequest;
     });
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
@@ -118,8 +84,8 @@ class _WhatsNextScreenState extends State<WhatsNextScreen> {
   }
 
   List<MediaHub> get _hubs => [
-    if (_fromLibrary.isNotEmpty) _hub('library', 'More from your library', _fromLibrary),
-    if (_toRequest.isNotEmpty) _hub('request', 'New to you — request', _toRequest),
+    if (_fromLibrary.isNotEmpty) _hub('library', 'Watch now — in your library', _fromLibrary),
+    if (_toRequest.isNotEmpty) _hub('request', 'Download — not in your library yet', _toRequest),
   ];
 
   MediaHub _hub(String id, String title, List<MediaItem> items) => MediaHub(
@@ -238,6 +204,67 @@ class _WhatsNextScreenState extends State<WhatsNextScreen> {
                   ),
               ],
             ),
+    );
+  }
+}
+
+/// What to suggest after [finished]: TMDB's "more like this" for it (the
+/// whole show for an episode), else the server's own similar titles, split
+/// into one unwatched library pick, more from the library, and titles to
+/// request. Shared by [WhatsNextScreen] and the player's end-credits card.
+class WhatsNextSuggestions {
+  const WhatsNextSuggestions({this.pick, this.fromLibrary = const [], this.toRequest = const []});
+
+  final MediaItem? pick;
+  final List<MediaItem> fromLibrary;
+  final List<MediaItem> toRequest;
+
+  bool get isEmpty => pick == null && fromLibrary.isEmpty && toRequest.isEmpty;
+
+  static Future<WhatsNextSuggestions> load(BuildContext context, MediaItem finished) async {
+    final isEpisode = finished.kind == MediaKind.episode;
+    final title = (isEpisode ? finished.grandparentTitle : null) ?? finished.title ?? '';
+    final client = context.tryGetMediaClientForServer(serverIdOrNull(finished.serverId));
+    final targetId = isEpisode ? finished.grandparentId : finished.id;
+    final sources = context.read<CatalogSourcesProvider?>();
+    var items = const <MediaItem>[];
+    if (client != null && targetId != null) {
+      final tmdb = await MoreLikeThis.load(
+        sources: sources,
+        client: client,
+        itemId: targetId,
+        kind: isEpisode ? MediaKind.show : MediaKind.movie,
+        title: title,
+        serverId: finished.serverId,
+      );
+      if (tmdb != null) {
+        items = tmdb;
+      } else {
+        try {
+          final hubs = await client.fetchRelatedHubs(targetId, count: 20);
+          items = [for (final hub in hubs) ...hub.items];
+        } catch (e) {
+          appLogger.w("What's next: no similar titles", error: e);
+        }
+      }
+    }
+    // Unwatched library titles first: those are the ones to play next.
+    final library = [
+      for (final item in items)
+        if (!item.isCatalogItem) item,
+    ];
+    library.sort((a, b) => (a.isWatched ? 1 : 0).compareTo(b.isWatched ? 1 : 0));
+    final pick = library.where((item) => !item.isWatched).firstOrNull;
+    return WhatsNextSuggestions(
+      pick: pick,
+      fromLibrary: [
+        for (final item in library)
+          if (item != pick) item,
+      ],
+      toRequest: [
+        for (final item in items)
+          if (item.isCatalogItem) item,
+      ],
     );
   }
 }
