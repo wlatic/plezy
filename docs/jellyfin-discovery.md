@@ -36,6 +36,13 @@ and Collection Sections come from `https://www.iamparadox.dev/jellyfin/plugins/m
 | Collection Sections | A row for any collection (e.g. Christmas) | Add a section per collection, then enable it in Home Screen Sections' section list. |
 | Intro Skipper | Skip intro, and the What's next card | Credits markers decide when the card can appear. |
 
+## Sonarr and Radarr
+
+In each, add a Jellyfin connection (Settings → Connect → Emby / Jellyfin) with
+*On Import* and *Update Library* on. Jellyfin then picks up a finished
+download within moments, so a title moves from Download / Waiting to Watch now
+on its own instead of after the next library scan.
+
 ## Request services (in the app)
 
 Connect one under Settings → Services:
