@@ -116,7 +116,7 @@ String requestStateLabel(CatalogRequestState request, {required bool is4k}) {
     CatalogRequestState.pending => t.explore.badge.pendingApproval,
     // Requested and approved, or monitored by Radarr/Sonarr but not here yet:
     // either way the household is waiting for it to download.
-    CatalogRequestState.approved || CatalogRequestState.processing => 'Waiting to download',
+    CatalogRequestState.approved || CatalogRequestState.processing => 'Waiting',
     CatalogRequestState.declined => t.explore.badge.declined,
     CatalogRequestState.failed => t.explore.badge.requestFailed,
   };
