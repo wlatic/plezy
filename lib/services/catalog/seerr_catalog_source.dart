@@ -76,6 +76,22 @@ class SeerrCatalogSource implements CatalogSource {
     return CatalogPage(items: [for (final page in pages) ..._toPage(page, imageOrigin).items]);
   }
 
+  /// Anime from TMDB: popular series, top rated series and popular films.
+  Future<List<(String, CatalogPage)>> fetchAnimeRows() async {
+    final origin = _tmdbImageOrigin();
+    final pages = await Future.wait([
+      client.getAnime(tv: true),
+      client.getAnime(tv: true, sortBy: 'vote_average.desc'),
+      client.getAnime(tv: false),
+    ]);
+    final imageOrigin = await origin;
+    return [
+      ('popular', _toPage(pages[0], imageOrigin)),
+      ('toprated', _toPage(pages[1], imageOrigin)),
+      ('films', _toPage(pages[2], imageOrigin)),
+    ];
+  }
+
   /// Popular titles of one TMDB genre, for a library's chosen Explore focus.
   Future<CatalogPage> fetchGenre(MediaKind kind, int genreId, {int page = 1}) async {
     final results = client.getByGenre(tv: kind == MediaKind.show, genreId: genreId, page: page);

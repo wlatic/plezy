@@ -2679,6 +2679,9 @@
     "justArrivedRowDescription": "A Home row of titles you requested that are now ready to play",
     "newEpisode": "New episode",
     "newEpisodes": "${n} new episodes",
-    "newSeason": "New season"
+    "newSeason": "New season",
+    "animePopular": "Popular anime",
+    "animeTopRated": "Top rated anime",
+    "animeFilms": "Anime films"
   }
 }

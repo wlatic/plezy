@@ -147,6 +147,17 @@ class SeerrClient {
   Future<SeerrPage<SeerrMedia>> getPopularTv({int page = 1}) =>
       _mediaPage('/discover/tv', page, 'tv', localized: false);
 
+  /// Japanese animation (TMDB genre 16, original language ja): anime.
+  /// [sortBy] picks popular (default) or top rated (`vote_average.desc`).
+  Future<SeerrPage<SeerrMedia>> getAnime({required bool tv, String? sortBy, int page = 1}) async {
+    final data = await _request(
+      'GET',
+      tv ? '/discover/tv' : '/discover/movies',
+      query: {'page': page, 'genre': 16, 'language': 'ja', 'sortBy': ?sortBy, if (sortBy != null) 'voteCountGte': 300},
+    );
+    return _parseMediaPage(data, tv ? 'tv' : 'movie');
+  }
+
   /// `/discover/movies` or `/discover/tv` limited to one TMDB genre.
   Future<SeerrPage<SeerrMedia>> getByGenre({required bool tv, required int genreId, int page = 1}) async {
     final data = await _request(

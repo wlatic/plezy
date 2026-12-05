@@ -1,5 +1,6 @@
 import '../i18n/strings.g.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:material_symbols_icons/symbols.dart';
 
 import '../media/media_kind.dart';
@@ -59,6 +60,21 @@ class _ExploreFocusDialogState extends State<_ExploreFocusDialog> {
   late MediaKind _kind = widget.initialKind;
   late final Set<int> _genres = {...widget.initialGenres};
   late bool _anime = widget.initialAnime;
+  final _saveFocus = FocusNode(debugLabel: 'explore_focus_save');
+
+  @override
+  void dispose() {
+    _saveFocus.dispose();
+    super.dispose();
+  }
+
+  /// Down from the last choice goes to Save: with the genres hidden, the
+  /// list is short and the remote would otherwise stop on it.
+  KeyEventResult _downToSave(FocusNode node, KeyEvent event) {
+    if (event is! KeyDownEvent || event.logicalKey != LogicalKeyboardKey.arrowDown) return KeyEventResult.ignored;
+    _saveFocus.requestFocus();
+    return KeyEventResult.handled;
+  }
 
   void _setKind(MediaKind kind) => setState(() {
     _anime = false;
@@ -85,18 +101,24 @@ class _ExploreFocusDialogState extends State<_ExploreFocusDialog> {
       title: Text(t.jellyfinPlus.exploreQuestion(library: widget.libraryTitle)),
       content: SizedBox(
         width: 520,
-        height: 520,
+        height: _anime ? null : 520,
         child: ListView(
+          shrinkWrap: _anime,
           children: [
             Text(t.jellyfinPlus.exploreExplain, style: Theme.of(context).textTheme.bodyMedium),
             const SizedBox(height: 8),
             kindTile(MediaKind.show, t.jellyfinPlus.shows, Symbols.tv_rounded),
             kindTile(MediaKind.movie, t.jellyfinPlus.movies, Symbols.movie_rounded),
-            choiceTile(
-              _anime,
-              t.jellyfinPlus.animeSources,
-              Symbols.auto_awesome_rounded,
-              () => setState(() => _anime = true),
+            Focus(
+              canRequestFocus: false,
+              skipTraversal: true,
+              onKeyEvent: _anime ? _downToSave : null,
+              child: choiceTile(
+                _anime,
+                t.jellyfinPlus.animeSources,
+                Symbols.auto_awesome_rounded,
+                () => setState(() => _anime = true),
+              ),
             ),
             if (!_anime) const Divider(),
             if (!_anime)
@@ -115,8 +137,9 @@ class _ExploreFocusDialogState extends State<_ExploreFocusDialog> {
             onPressed: () => Navigator.pop(context, LibraryExploreFocusChoice.cleared),
             child: Text(t.jellyfinPlus.usualPicks),
           ),
-        TextButton(onPressed: () => Navigator.pop(context), child: const Text('Cancel')),
+        TextButton(onPressed: () => Navigator.pop(context), child: Text(t.jellyfinPlus.holyarrs.cancel)),
         FilledButton(
+          focusNode: _saveFocus,
           onPressed: !_anime && _genres.isEmpty
               ? null
               : () => Navigator.pop(
@@ -134,7 +157,7 @@ class _ExploreFocusDialogState extends State<_ExploreFocusDialog> {
                           ),
                   ),
                 ),
-          child: const Text('Save'),
+          child: Text(t.common.save),
         ),
       ],
     );

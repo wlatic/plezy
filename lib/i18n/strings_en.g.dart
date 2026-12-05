@@ -6385,6 +6385,15 @@ class Translations$jellyfinPlus$en {
 
 	/// en: 'New season'
 	String get newSeason => 'New season';
+
+	/// en: 'Popular anime'
+	String get animePopular => 'Popular anime';
+
+	/// en: 'Top rated anime'
+	String get animeTopRated => 'Top rated anime';
+
+	/// en: 'Anime films'
+	String get animeFilms => 'Anime films';
 }
 
 // Path: appIcon.names
@@ -10911,6 +10920,9 @@ extension on Translations {
 			'jellyfinPlus.newEpisode' => 'New episode',
 			'jellyfinPlus.newEpisodes' => ({required Object n}) => '${n} new episodes',
 			'jellyfinPlus.newSeason' => 'New season',
+			'jellyfinPlus.animePopular' => 'Popular anime',
+			'jellyfinPlus.animeTopRated' => 'Top rated anime',
+			'jellyfinPlus.animeFilms' => 'Anime films',
 			_ => null,
 		};
 	}

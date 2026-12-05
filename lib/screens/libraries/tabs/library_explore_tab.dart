@@ -135,6 +135,35 @@ class _LibraryExploreTabState extends BaseLibraryTabState<MediaHub, LibraryExplo
     final source = _sourceFor(sources);
     if (source == null) return _serverDiscoverRows();
 
+    // An anime library without AniList / MyAnimeList: anime from Seerr (TMDB
+    // Japanese animation), not Seerr's general rows.
+    if (_isAnime && source is SeerrCatalogSource) {
+      try {
+        final rows = await source.fetchAnimeRows();
+        final titles = {
+          'popular': t.jellyfinPlus.animePopular,
+          'toprated': t.jellyfinPlus.animeTopRated,
+          'films': t.jellyfinPlus.animeFilms,
+        };
+        return [
+          for (final (id, page) in rows)
+            if (page.items.isNotEmpty)
+              MediaHub(
+                id: 'library-explore.${widget.library.id}.anime-$id',
+                identifier: 'library-explore.${widget.library.id}.anime-$id',
+                title: titles[id] ?? id,
+                type: 'mixed',
+                items: [for (final item in page.items) item.toMediaItem()],
+                size: page.items.length,
+                more: false,
+                serverId: serverId,
+              ),
+        ];
+      } catch (e) {
+        appLogger.w('Library explore: Seerr anime rows failed', error: e);
+      }
+    }
+
     MediaHub hub(String id, String title, List<CatalogItem> items) {
       final matching = [
         for (final item in items)
