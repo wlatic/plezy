@@ -5082,11 +5082,11 @@ void main() {
 
       expect(page.items.map((c) => c.id).toList(), ['collection-1']);
       expect(page.items.single.kind, MediaKind.collection);
-      // Both dialects discard ParentId on a BoxSet-only query, so the request
-      // goes straight to /Items — no /Views round trip, no ParentId (#2373).
+      // Straight to /Items with no /Views round trip (#2373). Jellyfin 12
+      // scopes a BoxSet query by a real library, so the library is passed.
       expect(requests.map((u) => u.path).toList(), ['/Items']);
       final itemsRequest = requests.single;
-      expect(itemsRequest.queryParameters.containsKey('ParentId'), isFalse);
+      expect(itemsRequest.queryParameters['ParentId'], 'lib-movies');
       expect(itemsRequest.queryParameters['IncludeItemTypes'], 'BoxSet');
       expect(itemsRequest.queryParameters['Recursive'], 'true');
       expect(itemsRequest.queryParameters['StartIndex'], '0');
@@ -5125,7 +5125,7 @@ void main() {
       expect(page.offset, 20);
       expect(page.items.single.id, 'collection-20');
       expect(itemsRequest, isNotNull);
-      expect(itemsRequest!.queryParameters.containsKey('ParentId'), isFalse);
+      expect(itemsRequest!.queryParameters['ParentId'], 'lib-movies');
       expect(itemsRequest!.queryParameters['StartIndex'], '20');
       expect(itemsRequest!.queryParameters['Limit'], '10');
       expect(itemsRequest!.queryParameters.containsKey('EnableTotalRecordCount'), isFalse);

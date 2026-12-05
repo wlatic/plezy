@@ -1220,7 +1220,8 @@ void main() {
 
       final genres = await client.fetchLibraryGenres('lib-1', libraryKind: MediaKind.show);
 
-      final request = requests.requests.single.url;
+      // The /Genres list, plus one /Items read for the library's own artwork.
+      final request = requests.requests.map((r) => r.url).firstWhere((u) => u.path == '/Genres');
       expect(request.path, '/Genres');
       expect(request.queryParameters, containsPair('ParentId', 'lib-1'));
       expect(request.queryParameters, containsPair('Recursive', 'true'));
@@ -1228,6 +1229,40 @@ void main() {
       expect(genres.map((genre) => (genre.title, genre.filterValue)), [('Action', 'Action'), ('Drama', 'Drama')]);
       expect(genres.first.artPath, '/Items/genre-1/Images/Primary?tag=tag%201');
       expect(genres.last.artPath, isNull);
+    });
+
+    test('genre artwork comes from the library\'s own best-rated title', () async {
+      final requests = _RequestCapture((request) {
+        if (request.url.path == '/Genres') {
+          return jsonResponse({
+            'Items': [
+              {
+                'Id': 'genre-1',
+                'Name': 'Crime',
+                'ImageTags': {'Primary': 'server-wide'},
+              },
+            ],
+          });
+        }
+        return jsonResponse({
+          'Items': [
+            {
+              'Id': 'anime-1',
+              'Genres': ['Crime'],
+              'BackdropImageTags': ['bd'],
+            },
+          ],
+        });
+      });
+      final client = testJellyfinClient(handler: requests.handle);
+      addTearDown(client.close);
+
+      final genres = await client.fetchLibraryGenres('lib-1', libraryKind: MediaKind.show);
+
+      expect(genres.single.artPath, '/Items/anime-1/Images/Backdrop/0?tag=bd');
+      final items = requests.requests.map((r) => r.url).firstWhere((u) => u.path == '/Items');
+      expect(items.queryParameters, containsPair('ParentId', 'lib-1'));
+      expect(items.queryParameters, containsPair('SortBy', 'CommunityRating'));
     });
   });
 

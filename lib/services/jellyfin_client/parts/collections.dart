@@ -13,6 +13,10 @@ mixin _JellyfinCollectionMethods on _JellyfinClientInternals {
   /// a new id would list nothing while collections still exist (#2373).
   /// Querying globally matches what the Emby/Jellyfin per-library Collections
   /// tabs actually return.
+  ///
+  /// Jellyfin 12 does scope a BoxSet query by a real library (collections
+  /// with at least one item there), so on Jellyfin the library is passed and
+  /// each library's tab lists only its own collections.
   @override
   Future<LibraryPage<MediaItem>> fetchCollectionsPage(
     String libraryId, {
@@ -27,6 +31,7 @@ mixin _JellyfinCollectionMethods on _JellyfinClientInternals {
       queryParameters: {
         'userId': connection.userId,
         'IncludeItemTypes': 'BoxSet',
+        if (dialect == MediaBrowserDialect.jellyfin && libraryId.isNotEmpty) 'ParentId': libraryId,
         'Recursive': 'true',
         'StartIndex': s.toString(),
         'Limit': pageSize.toString(),

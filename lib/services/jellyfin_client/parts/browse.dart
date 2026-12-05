@@ -510,6 +510,54 @@ mixin _JellyfinBrowseMethods on _JellyfinClientInternals {
   /// nothing. A genre is selected by name, as in
   /// [fetchLibraryFiltersWithValues]. Emby serves the same route (see
   /// [_fetchFilterFacet]).
+  /// Genre name (lower case) → backdrop of the library's best-rated title
+  /// in it. One request; failures leave the server's artwork.
+  Future<Map<String, String>> _libraryGenreArt(String libraryId, MediaKind libraryKind) async {
+    try {
+      final items = await _fetchItemsArray('/Items', {
+        'UserId': connection.userId,
+        'ParentId': libraryId,
+        'Recursive': 'true',
+        'IncludeItemTypes': ?switch (libraryKind) {
+          MediaKind.movie => 'Movie',
+          MediaKind.show => 'Series',
+          _ => null,
+        },
+        'SortBy': 'CommunityRating',
+        'SortOrder': 'Descending',
+        'Limit': '600',
+        'Fields': 'Genres',
+        'EnableImageTypes': 'Backdrop,Primary',
+        'ImageTypeLimit': '1',
+        'EnableUserData': 'false',
+        'EnableTotalRecordCount': 'false',
+      });
+      final art = <String, String>{};
+      for (final item in items) {
+        final id = item['Id'];
+        final genres = item['Genres'];
+        if (id is! String || genres is! List) continue;
+        final backdrops = item['BackdropImageTags'];
+        final backdrop = backdrops is List && backdrops.isNotEmpty ? backdrops.first : null;
+        final imageTags = item['ImageTags'];
+        final primary = imageTags is Map ? imageTags['Primary'] : null;
+        final path = backdrop is String
+            ? '/Items/${_segment(id)}/Images/Backdrop/0?tag=${Uri.encodeComponent(backdrop)}'
+            : primary is String
+            ? '/Items/${_segment(id)}/Images/Primary?tag=${Uri.encodeComponent(primary)}'
+            : null;
+        if (path == null) continue;
+        for (final genre in genres) {
+          if (genre is String) art.putIfAbsent(genre.toLowerCase(), () => path);
+        }
+      }
+      return art;
+    } catch (e) {
+      if (e is MediaServerHttpException && e.isCancellation) rethrow;
+      return const {};
+    }
+  }
+
   @override
   Future<List<LibraryGenre>> fetchLibraryGenres(String libraryId, {required MediaKind libraryKind}) async {
     final rows = await _fetchItemsArray('/Genres', {
@@ -526,6 +574,9 @@ mixin _JellyfinBrowseMethods on _JellyfinClientInternals {
       'ImageTypeLimit': '1',
       'EnableTotalRecordCount': 'false',
     });
+    // The server's genre artwork is drawn from every library (a film poster
+    // on an anime tile); use this library's own best-rated title per genre.
+    final ownArt = await _libraryGenreArt(libraryId, libraryKind);
     final genres = <LibraryGenre>[];
     for (final row in rows) {
       final id = row['Id'];
@@ -537,9 +588,11 @@ mixin _JellyfinBrowseMethods on _JellyfinClientInternals {
         LibraryGenre(
           title: name,
           filterValue: name,
-          artPath: id is String && id.isNotEmpty && primaryTag is String && primaryTag.isNotEmpty
-              ? '/Items/${_segment(id)}/Images/Primary?tag=${Uri.encodeComponent(primaryTag)}'
-              : null,
+          artPath:
+              ownArt[name.toLowerCase()] ??
+              (id is String && id.isNotEmpty && primaryTag is String && primaryTag.isNotEmpty
+                  ? '/Items/${_segment(id)}/Images/Primary?tag=${Uri.encodeComponent(primaryTag)}'
+                  : null),
         ),
       );
     }
@@ -2010,12 +2063,16 @@ mixin _JellyfinBrowseMethods on _JellyfinClientInternals {
     );
     // Movie and TV Recommended tabs: keep Continue Watching, replace the
     // date-added Recently Added row with release-date and taste rows.
-    final rich = includePlaybackHubs &&
+    final rich =
+        includePlaybackHubs &&
         dialect == MediaBrowserDialect.jellyfin &&
         (libraryKind == MediaKind.movie || libraryKind == MediaKind.show);
     if (!rich) return standard;
     final settings = await fetchLibraryRowSettings(libraryId, libraryKind!);
-    final enabled = {for (final row in settings) if (row.enabled) row.id};
+    final enabled = {
+      for (final row in settings)
+        if (row.enabled) row.id,
+    };
     final extra = await _recommendedLibraryRows(
       libraryId,
       libraryName: libraryName,
@@ -2029,10 +2086,11 @@ mixin _JellyfinBrowseMethods on _JellyfinClientInternals {
       for (final row in settings)
         if (row.enabled)
           if (switch (row.id) {
-            LibraryRows.continueWatching => standardRow('continue'),
-            LibraryRows.recentlyAdded => standardRow('recent'),
-            _ => extra[row.id],
-          } case final MediaHub hub)
+                LibraryRows.continueWatching => standardRow('continue'),
+                LibraryRows.recentlyAdded => standardRow('recent'),
+                _ => extra[row.id],
+              }
+              case final MediaHub hub)
             hub,
     ];
   }
