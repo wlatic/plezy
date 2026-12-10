@@ -17,6 +17,7 @@ IconData hubIconFor(MediaHub hub) {
   if (hub.isContinueWatchingHub || title.contains('continue watching') || title.contains('on deck')) {
     return Symbols.play_circle_rounded;
   }
+  if (hub.identifier == 'live-picks') return Symbols.live_tv_rounded;
   for (final (keywords, icon) in _titleKeywordIcons) {
     if (keywords.any(title.contains)) return icon;
   }

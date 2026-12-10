@@ -9,6 +9,7 @@ import '../media/media_item_merge.dart';
 import '../media/media_item_types.dart';
 import '../media/media_kind.dart';
 import '../media/media_playlist.dart';
+import '../models/live_pick.dart';
 import '../providers/discover_provider.dart';
 import '../screens/actor_media_screen.dart';
 import '../screens/collection_detail_screen.dart';
@@ -17,6 +18,7 @@ import '../screens/media_detail_screen.dart';
 import '../screens/playlist/playlist_detail_screen.dart';
 import '../services/settings_service.dart';
 import '../utils/global_key_utils.dart';
+import '../widgets/live_pick_sheet.dart';
 import 'catalog_navigation_helper.dart';
 import 'dialogs.dart';
 import 'formatters.dart';
@@ -215,6 +217,17 @@ Future<MediaNavigationResult> navigateToMediaItem(
     return MediaNavigationResult.navigated;
   }
 
+  // Live sport: what is on plays on its surest channel, the rest opens the
+  // channel and reminder sheet.
+  if (mi.livePick case final pick?) {
+    if (pick.isLive() && pick.channels.isNotEmpty) {
+      playLivePick(context, pick);
+    } else {
+      await showLivePickSheet(context, pick);
+    }
+    return MediaNavigationResult.navigated;
+  }
+
   // One Continue Watching row can stand for several copies of a title; it
   // opens the one the viewer picks, under the row's own activation setting.
   if (playDirectly && !isOffline) {
@@ -321,6 +334,11 @@ Future<MediaNavigationResult> navigateToMediaItemDetails(
     final catalogItem = mi.catalogItem;
     if (catalogItem == null) return MediaNavigationResult.unsupported;
     await navigateToCatalogItem(context, catalogItem);
+    return MediaNavigationResult.navigated;
+  }
+
+  if (mi.livePick case final pick?) {
+    await showLivePickSheet(context, pick);
     return MediaNavigationResult.navigated;
   }
 

@@ -76,6 +76,7 @@ class Translations with BaseTranslations<AppLocale, Translations> {
 	late final Translations$licenses$en licenses = Translations$licenses$en.internal(_root);
 	late final Translations$navigation$en navigation = Translations$navigation$en.internal(_root);
 	late final Translations$explore$en explore = Translations$explore$en.internal(_root);
+	late final Translations$livePicks$en livePicks = Translations$livePicks$en.internal(_root);
 	late final Translations$liveTv$en liveTv = Translations$liveTv$en.internal(_root);
 	late final Translations$collections$en collections = Translations$collections$en.internal(_root);
 	late final Translations$playlists$en playlists = Translations$playlists$en.internal(_root);
@@ -3889,6 +3890,102 @@ class Translations$explore$en {
 		one: '${n} result',
 		other: '${n} results',
 	);
+}
+
+// Path: livePicks
+class Translations$livePicks$en {
+	Translations$livePicks$en.internal(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// en: 'On now & coming up'
+	String get row => 'On now & coming up';
+
+	/// en: 'Live sport for the teams you follow, at the top of Home'
+	String get rowDescription => 'Live sport for the teams you follow, at the top of Home';
+
+	/// en: 'LIVE'
+	String get live => 'LIVE';
+
+	/// en: 'Live sport'
+	String get settingsTitle => 'Live sport';
+
+	/// en: 'Teams and sports to follow on Home'
+	String get settingsDescription => 'Teams and sports to follow on Home';
+
+	/// en: 'Remind me'
+	String get remindMe => 'Remind me';
+
+	/// en: 'Reminder set'
+	String get reminderOn => 'Reminder set';
+
+	/// en: 'Shows five minutes before, while Plezy is open on this device'
+	String get reminderNote => 'Shows five minutes before, while Plezy is open on this device';
+
+	/// en: 'Channel not found yet'
+	String get noChannel => 'Channel not found yet';
+
+	/// en: 'It is looked for again through the day'
+	String get noChannelNote => 'It is looked for again through the day';
+
+	/// en: 'On ${name}'
+	String onChannel({required Object name}) => 'On ${name}';
+
+	/// en: 'Channel ${number}'
+	String channelNumber({required Object number}) => 'Channel ${number}';
+
+	/// en: 'Previous channel'
+	String get previousChannel => 'Previous channel';
+
+	/// en: 'Next channel'
+	String get nextChannel => 'Next channel';
+
+	/// en: 'Starting soon'
+	String get startingSoon => 'Starting soon';
+
+	/// en: 'On now'
+	String get startedNow => 'On now';
+
+	/// en: 'Watch'
+	String get watch => 'Watch';
+
+	/// en: 'Details'
+	String get openPick => 'Details';
+
+	/// en: 'Dismiss'
+	String get dismiss => 'Dismiss';
+
+	/// en: 'Add a team or sport'
+	String get add => 'Add a team or sport';
+
+	/// en: 'Team, sport or keyword'
+	String get addLabel => 'Team, sport or keyword';
+
+	/// en: 'Seattle Kraken'
+	String get addHint => 'Seattle Kraken';
+
+	/// en: 'Anything in the TV guide with “${text}”'
+	String useKeyword({required Object text}) => 'Anything in the TV guide with “${text}”';
+
+	/// en: 'Stop following ${name}?'
+	String remove({required Object name}) => 'Stop following ${name}?';
+
+	/// en: 'Stop following'
+	String get stopFollowing => 'Stop following';
+
+	/// en: 'You can add it again later.'
+	String get removeNote => 'You can add it again later.';
+
+	/// en: 'Could not save the list'
+	String get couldNotSave => 'Could not save the list';
+
+	/// en: 'Not set up on this server'
+	String get notSetUp => 'Not set up on this server';
+
+	/// en: 'Needs the live-picks service and its address'
+	String get notSetUpNote => 'Needs the live-picks service and its address';
 }
 
 // Path: liveTv
@@ -9941,6 +10038,35 @@ extension on Translations {
 			'explore.detail.relatedTitles' => 'Related titles',
 			'explore.detail.background' => 'Background',
 			'explore.totalResults' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, one: '${n} result', other: '${n} results', ), 
+			'livePicks.row' => 'On now & coming up',
+			'livePicks.rowDescription' => 'Live sport for the teams you follow, at the top of Home',
+			'livePicks.live' => 'LIVE',
+			'livePicks.settingsTitle' => 'Live sport',
+			'livePicks.settingsDescription' => 'Teams and sports to follow on Home',
+			'livePicks.remindMe' => 'Remind me',
+			'livePicks.reminderOn' => 'Reminder set',
+			'livePicks.reminderNote' => 'Shows five minutes before, while Plezy is open on this device',
+			'livePicks.noChannel' => 'Channel not found yet',
+			'livePicks.noChannelNote' => 'It is looked for again through the day',
+			'livePicks.onChannel' => ({required Object name}) => 'On ${name}',
+			'livePicks.channelNumber' => ({required Object number}) => 'Channel ${number}',
+			'livePicks.previousChannel' => 'Previous channel',
+			'livePicks.nextChannel' => 'Next channel',
+			'livePicks.startingSoon' => 'Starting soon',
+			'livePicks.startedNow' => 'On now',
+			'livePicks.watch' => 'Watch',
+			'livePicks.openPick' => 'Details',
+			'livePicks.dismiss' => 'Dismiss',
+			'livePicks.add' => 'Add a team or sport',
+			'livePicks.addLabel' => 'Team, sport or keyword',
+			'livePicks.addHint' => 'Seattle Kraken',
+			'livePicks.useKeyword' => ({required Object text}) => 'Anything in the TV guide with “${text}”',
+			'livePicks.remove' => ({required Object name}) => 'Stop following ${name}?',
+			'livePicks.stopFollowing' => 'Stop following',
+			'livePicks.removeNote' => 'You can add it again later.',
+			'livePicks.couldNotSave' => 'Could not save the list',
+			'livePicks.notSetUp' => 'Not set up on this server',
+			'livePicks.notSetUpNote' => 'Needs the live-picks service and its address',
 			'liveTv.title' => 'Live TV',
 			'liveTv.guide' => 'Guide',
 			'liveTv.noChannels' => 'No channels available',
@@ -9988,6 +10114,8 @@ extension on Translations {
 			'liveTv.recordEpisode' => 'Record Episode',
 			'liveTv.recordSeries' => 'Record Series',
 			'liveTv.recordOptions' => 'Record Options',
+			_ => null,
+		} ?? switch (path) {
 			'liveTv.saveTo' => 'Save to',
 			'liveTv.recordings' => 'Recordings',
 			'liveTv.scheduledRecordings' => 'Scheduled',
@@ -10017,8 +10145,6 @@ extension on Translations {
 			'liveTv.guideReloadRequested' => 'Guide refresh requested',
 			'liveTv.guideReloadFailed' => 'Couldn\'t refresh the guide',
 			'liveTv.rulesProcessRequested' => 'Rule re-evaluation requested',
-			_ => null,
-		} ?? switch (path) {
 			'liveTv.rulesProcessFailed' => 'Couldn\'t re-evaluate recording rules',
 			'liveTv.recordShow' => 'Record show',
 			'liveTv.recordSettings.startEarly' => 'Start early (seconds)',
@@ -10502,6 +10628,8 @@ extension on Translations {
 			'performanceOverlay.rotation' => 'Rotation',
 			'performanceOverlay.dvSource' => 'DV Source',
 			'performanceOverlay.dvPath' => 'DV Path',
+			_ => null,
+		} ?? switch (path) {
 			'performanceOverlay.dvRouteDecoder' => 'Dolby Vision decoder',
 			'performanceOverlay.dvRouteDecoderP81' => 'Dolby Vision decoder (P7→8.1)',
 			'performanceOverlay.dvRouteBaseLayer' => 'Base layer',
@@ -10531,8 +10659,6 @@ extension on Translations {
 			'performanceOverlay.cacheLimit' => 'Cache Limit',
 			'performanceOverlay.speed' => 'Speed',
 			'performanceOverlay.player' => 'Player',
-			_ => null,
-		} ?? switch (path) {
 			'performanceOverlay.playMethod' => 'Play Method',
 			'performanceOverlay.memory' => 'Memory',
 			'performanceOverlay.uiFps' => 'UI FPS',

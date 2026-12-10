@@ -22,11 +22,14 @@ import '../mixins/context_menu_tap_mixin.dart';
 import '../models/catalog/catalog_item.dart';
 import '../models/catalog/catalog_labels.dart';
 import '../models/catalog/catalog_metadata.dart';
+import '../models/live_pick.dart';
 import '../providers/download_provider.dart';
 import '../providers/watch_state_store.dart';
 import '../services/download_storage_service.dart';
 import '../services/settings_service.dart';
 import 'catalog_context_menu.dart';
+import 'live_pick_card_art.dart';
+import 'live_pick_sheet.dart';
 import 'settings_builder.dart';
 import 'watched_indicator.dart';
 import '../utils/content_utils.dart';
@@ -396,6 +399,11 @@ class MediaCardState extends State<MediaCard> with ContextMenuTapMixin<MediaCard
       onLongPress();
       return true;
     }
+    if (widget.item case final MediaItem item when item.isLivePick) {
+      final pick = item.livePick;
+      if (pick != null) unawaited(showLivePickSheet(context, pick));
+      return true;
+    }
     final catalogItem = _catalogItem;
     if (catalogItem != null) {
       unawaited(showCatalogItemMenu(context, catalogItem, position: position));
@@ -525,7 +533,7 @@ class MediaCardState extends State<MediaCard> with ContextMenuTapMixin<MediaCard
     // entry in the context menu would break on serverId == null. Long-press
     // no-ops on them; taps route through the catalog branch in
     // navigateToMediaItem.
-    if ((item is MediaItem && item.isCatalogItem) || widget.onLongPress != null) return cardWidget;
+    if ((item is MediaItem && (item.isCatalogItem || item.isLivePick)) || widget.onLongPress != null) return cardWidget;
 
     // MediaContextMenu as a non-widget helper — only wrap with its key for
     // programmatic context menu access; gesture callbacks are on InkWell directly.
@@ -1120,6 +1128,7 @@ Widget _buildPosterImage(
       artworkDim: artworkDim,
     );
   } else if (item is MediaItem) {
+    if (item.livePick case final pick?) return LivePickCardArt(pick: pick);
     final EpisodePosterMode episodePosterMode =
         episodePosterModeOverride ?? SettingsService.instance.read(SettingsService.episodePosterMode);
     final hideSpoilers = SettingsService.instance.read(SettingsService.hideSpoilers);
@@ -1243,6 +1252,7 @@ class _MediaCardHelpers {
     bool showTitleImplied = false,
     CatalogItem? catalogItem,
   }) {
+    if (mi.livePick case final pick?) return _caption(context, pick.subtitle ?? '');
     final catalogMetadata = catalogItem == null
         ? ''
         : _buildMediaMetadataLine(mi, catalogItem: catalogItem, compact: true);

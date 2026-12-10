@@ -168,6 +168,7 @@ extension _VideoPlayerLiveTvMethods on VideoPlayerScreenState {
   /// session on it — the shared resolution path for initial launch and
   /// channel zapping (Plex tunes a DVR, Jellyfin negotiates a direct URL).
   Future<LiveTvPlaybackSession?> _startLiveSession(LiveTvChannel channel) async {
+    if (channel.isDirectStream) return DirectLiveTvSession(channel.key);
     final multiServer = context.read<MultiServerProvider>();
     final serverInfo = liveTvServerInfoForChannel(multiServer, channel);
     if (serverInfo == null) {

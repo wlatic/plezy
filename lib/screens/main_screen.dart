@@ -16,10 +16,12 @@ import 'package:material_symbols_icons/symbols.dart';
 import 'package:provider/provider.dart';
 import 'package:window_manager/window_manager.dart';
 import '../i18n/strings.g.dart';
+import '../services/live_pick_reminders.dart';
 import '../services/app_exit_service.dart';
 import '../services/tvos_system_navigation_service.dart';
 import '../services/update_service.dart';
 import '../utils/app_logger.dart';
+import '../widgets/live_pick_sheet.dart';
 import '../widgets/auth_error_banner.dart';
 import '../widgets/app_icon.dart';
 import '../utils/iphone_duo.dart';
@@ -539,6 +541,12 @@ class _MainScreenState extends State<MainScreen>
   static const _backExitWindow = Duration(seconds: 3);
   DateTime? _lastBackPressAt;
 
+  late final _livePickReminders = LivePickReminders(
+    show: (pick) async {
+      if (mounted) await showLivePickReminder(context, pick);
+    },
+  );
+
   @override
   void initState() {
     super.initState();
@@ -547,6 +555,7 @@ class _MainScreenState extends State<MainScreen>
 
     WidgetsBinding.instance.addObserver(this);
     _contentFocusScope.addListener(_syncSidebarFocusWithContent);
+    _livePickReminders.start();
 
     if (PlatformDetector.isDesktopOS()) {
       windowManager.addListener(this);
@@ -1060,6 +1069,7 @@ class _MainScreenState extends State<MainScreen>
   @override
   void dispose() {
     if (_watchTogether?.navigatorOpener == _navigateToWatchTogetherMedia) _watchTogether?.navigatorOpener = null;
+    _livePickReminders.dispose();
     WidgetsBinding.instance.removeObserver(this);
     _profileRouteObserver?.unsubscribe(this);
     if (PlatformDetector.isDesktopOS()) {

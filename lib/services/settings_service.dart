@@ -9,6 +9,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/painting.dart';
 import 'package:flutter/services.dart';
 import '../models/hotkey_model.dart';
+import '../models/live_pick.dart';
 import 'image_cache_service.dart';
 import 'package:plezy/utils/app_logger.dart';
 import '../i18n/app_locale_utils.dart';
@@ -827,6 +828,17 @@ class SettingsService extends BaseSharedPreferencesService {
   /// Home row of requested titles that have just become available.
   static const justArrivedRow = BoolPref('just_arrived_row', defaultValue: true);
 
+  /// Home row of live sport for the teams the user follows.
+  static const livePicksRow = BoolPref('live_picks_row', defaultValue: true);
+
+  /// Live picks to announce before they start, on this device.
+  static final livePickReminders = JsonPref<List<LivePick>>(
+    'live_pick_reminders',
+    defaultValue: const [],
+    encode: (picks) => json.encode([for (final pick in picks) pick.toJson()]),
+    decode: (raw) => raw is List ? raw.map(LivePick.fromJson).nonNulls.toList() : const [],
+  );
+
   /// Request badges read "Waiting" instead of Seerr's own wording.
   static const waitingRequestBadge = BoolPref('waiting_request_badge');
 
@@ -1560,6 +1572,7 @@ class SettingsService extends BaseSharedPreferencesService {
     waitingRequestBadge,
     newEpisodeBadges,
     justArrivedRow,
+    livePicksRow,
     playNextCountdown,
     shuffleStartsFromBeginning,
     gestureBrightnessSwipe,

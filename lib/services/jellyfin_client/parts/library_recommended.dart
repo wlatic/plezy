@@ -413,6 +413,42 @@ mixin _JellyfinLibraryRecommendedMethods on _JellyfinClientInternals {
     throwIfHttpError(writeResponse);
   }
 
+  /// The live-picks service's address and what to follow, beside the row
+  /// settings (`live:url`, `live:interests` as a JSON list).
+  static const _livePicksUrlKey = 'live:url';
+  static const _livePicksInterestsKey = 'live:interests';
+
+  Future<LivePicksConfig> fetchLivePicksConfig() async {
+    if (dialect != MediaBrowserDialect.jellyfin) return const LivePicksConfig();
+    final response = await _http.get(
+      MediaBrowserPaths.displayPreferences(_rowSettingsPrefsId),
+      queryParameters: _rowSettingsQuery,
+    );
+    throwIfHttpError(response);
+    final custom = response.data is Map ? (response.data as Map)['CustomPrefs'] : null;
+    if (custom is! Map) return const LivePicksConfig();
+    final url = custom[_livePicksUrlKey];
+    final interests = custom[_livePicksInterestsKey];
+    return LivePicksConfig(
+      url: url is String && url.isNotEmpty ? url : null,
+      interests: interests is String && interests.isNotEmpty ? (jsonDecode(interests) as List).cast<String>() : null,
+    );
+  }
+
+  /// Read-modify-write, as for the row settings.
+  Future<void> saveLivePicksInterests(List<String> interests) async {
+    final path = MediaBrowserPaths.displayPreferences(_rowSettingsPrefsId);
+    final readResponse = await _http.get(path, queryParameters: _rowSettingsQuery);
+    throwIfHttpError(readResponse);
+    final current = readResponse.data;
+    final body = current is Map<String, dynamic>
+        ? Map<String, dynamic>.of(current)
+        : <String, dynamic>{'Id': _rowSettingsPrefsId, 'Client': _rowSettingsClient};
+    final custom = body['CustomPrefs'];
+    body['CustomPrefs'] = {if (custom is Map) ...custom, _livePicksInterestsKey: jsonEncode(interests)};
+    throwIfHttpError(await _http.post(path, queryParameters: _rowSettingsQuery, body: body));
+  }
+
   /// Shows with new episodes for this user: recently added, unwatched, and
   /// after the last episode they watched. Shows they never started are left
   /// out, so a new episode of something unwatched raises nothing.

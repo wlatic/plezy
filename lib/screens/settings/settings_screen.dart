@@ -62,6 +62,7 @@ import 'playback_settings_screen.dart';
 import '../profile/profile_switch_screen.dart';
 import 'services_settings_screen.dart';
 import 'discovery_settings_screen.dart';
+import 'live_picks_screen.dart';
 import 'settings_utils.dart';
 import 'supporter_settings_tile.dart';
 import 'tracker_service_info.dart';
@@ -224,6 +225,7 @@ class _SettingsScreenState extends State<SettingsScreen> with FocusableTab, Moun
                       if (hasLibraries) _buildManageLibrariesTile(sheetContext),
                       _buildServicesTile(),
                       _buildDiscoveryTile(),
+                      _buildLivePicksTile(),
                     ],
                   ),
 
@@ -355,6 +357,13 @@ class _SettingsScreenState extends State<SettingsScreen> with FocusableTab, Moun
     title: t.jellyfinPlus.settingsTitle,
     subtitle: t.jellyfinPlus.settingsDescription,
     destinationBuilder: (_) => const DiscoverySettingsScreen(),
+  );
+
+  Widget _buildLivePicksTile() => SettingNavigationTile(
+    icon: Symbols.sports_soccer_rounded,
+    title: t.livePicks.settingsTitle,
+    subtitle: t.livePicks.settingsDescription,
+    destinationBuilder: (_) => const LivePicksScreen(),
   );
 
   Widget _buildConnectionsSection(BuildContext context) {

@@ -85,6 +85,25 @@ Future<void> navigateToLiveTv(
   launchObserver?.mark('opening');
 }
 
+/// Play [channels] (stream URLs, see [DirectLiveTvChannelX]) from [index] in
+/// the same live player, with channel up/down moving between them.
+void navigateToDirectLive(BuildContext context, {required List<LiveTvChannel> channels, int index = 0}) {
+  if (channels.isEmpty) return;
+  final channel = channels[index];
+  final route = VideoPlayerRoute(
+    builder: (_) => VideoPlayerScreen(
+      metadata: liveTvChannelItem(channel, backend: MediaBackend.jellyfin),
+      live: LiveTvSessionArgs(
+        channel: channel,
+        channels: channels,
+        currentChannelIndex: index,
+        startPosition: LiveTvStartPosition.live,
+      ),
+    ),
+  );
+  unawaited(route.push(Navigator.of(context)));
+}
+
 /// The backend-neutral placeholder item standing in for a tuned live channel.
 ///
 /// Shared by the launch path and the in-player channel zap so the two cannot

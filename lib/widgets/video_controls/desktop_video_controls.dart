@@ -169,6 +169,9 @@ class DesktopVideoControlsState extends State<DesktopVideoControls> {
   bool get _canControl => _trackControlsState.canControl;
   bool get _isLive => _trackControlsState.isLive;
 
+  /// Live TV with another channel to move to.
+  bool get _canZap => _isLive && (widget.onNext != null || widget.onPrevious != null);
+
   late final FocusNode _prevItemFocusNode;
   late final FocusNode _prevChapterFocusNode;
   late final FocusNode _skipBackFocusNode;
@@ -765,7 +768,7 @@ class DesktopVideoControlsState extends State<DesktopVideoControls> {
             skipTraversal: true,
             child: Row(
               children: [
-                if (!_isLive) ...[
+                if (_canZap || !_isLive)
                   Opacity(
                     opacity: _canControl ? 1.0 : 0.5,
                     child: _buildFocusableButton(
@@ -774,9 +777,10 @@ class DesktopVideoControlsState extends State<DesktopVideoControls> {
                       icon: Symbols.skip_previous_rounded,
                       color: widget.onPrevious != null && _canControl ? Colors.white : Colors.white54,
                       onPressed: _canControl ? widget.onPrevious : null,
-                      semanticLabel: t.videoControls.previousButton,
+                      semanticLabel: _isLive ? t.livePicks.previousChannel : t.videoControls.previousButton,
                     ),
                   ),
+                if (!_isLive) ...[
                   // Previous chapter
                   StreamBuilder<String?>(
                     stream: _previousChapterLabelStream,
@@ -860,7 +864,9 @@ class DesktopVideoControlsState extends State<DesktopVideoControls> {
                       );
                     },
                   ),
-                  // Next item
+                ],
+                // Next item, or channel
+                if (_canZap || !_isLive)
                   Opacity(
                     opacity: _canControl ? 1.0 : 0.5,
                     child: _buildFocusableButton(
@@ -869,10 +875,9 @@ class DesktopVideoControlsState extends State<DesktopVideoControls> {
                       icon: Symbols.skip_next_rounded,
                       color: widget.onNext != null && _canControl ? Colors.white : Colors.white54,
                       onPressed: _canControl ? widget.onNext : null,
-                      semanticLabel: t.videoControls.nextButton,
+                      semanticLabel: _isLive ? t.livePicks.nextChannel : t.videoControls.nextButton,
                     ),
                   ),
-                ],
                 // Live TV: Go to Live, only while time-shifted behind the live
                 // edge. A labelled pill, since no glyph names this action and
                 // a tooltip never shows under D-pad focus. It takes the slot
